@@ -52,6 +52,7 @@ class StopRun(Exception):
 class Workbench:
     def __init__(self, executable, directory, stop):
         self.stop = stop
+        self.waiting_for_user = False
         self.buffer = bytearray()
         self.process = subprocess.Popen(
             [str(executable), "--lab", str(directory)],
@@ -67,7 +68,11 @@ class Workbench:
             body = json.dumps({"op": op, **fields}, ensure_ascii=False).encode("utf-8")
             self.process.stdin.write(body + b"\n")
             self.process.stdin.flush()
-            line = self.read_line()
+            self.waiting_for_user = op == "authorize"
+            try:
+                line = self.read_line()
+            finally:
+                self.waiting_for_user = False
             response = json.loads(line)
         except (OSError, ValueError):
             raise StopRun("工作台通信失败或返回了无效 JSON") from None
@@ -82,7 +87,8 @@ class Workbench:
         return response
 
     def read_line(self):
-        deadline = time.monotonic() + 180
+        # Leave time for the user to respond to the explicit macOS prompt.
+        deadline = time.monotonic() + (960 if self.waiting_for_user else 180)
         with selectors.DefaultSelector() as selector:
             selector.register(self.process.stdout, selectors.EVENT_READ)
             while b"\n" not in self.buffer:
