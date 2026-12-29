@@ -7,14 +7,19 @@ struct FollowUp {
   let hint: String
   let request: String
   let question: String
+  let readQuestion: String
+  let confirmedID: String
 
-  init(at: String, revision: String, hint: String = "", request: String = "", question: String = "")
+  init(at: String, revision: String, hint: String = "", request: String = "", question: String = "",
+       readQuestion: String = "", confirmedID: String = "")
   {
     self.at = at
     self.revision = revision
     self.hint = hint
     self.request = request
     self.question = question
+    self.readQuestion = readQuestion
+    self.confirmedID = confirmedID
   }
 
   func continues(_ text: String, at now: String, revision current: String) -> Bool {
@@ -36,6 +41,20 @@ struct FollowUp {
     }
 
     let answer = text.trimmingCharacters(in: CharacterSet(charactersIn: "。！!呀啊呢吧"))
+    if !confirmedID.isEmpty {
+      // No proposal text survives cancellation. Only an explicit, immediate
+      // lookup of the already confirmed version can use this identifier.
+      return answer.count <= 60
+        && Dialogue.matches(answer, "^(?:等等[，,。 ]*)?(?:刚才|刚刚|刚看过的)(?:的)?[这那]条")
+        && Dialogue.matches(answer, "(?:目前|现在|当前|库里).{0,9}(?:记|存|写).{0,8}(?:什么|哪|几|多少)")
+        && !Dialogue.matches(answer, "换个话题|另外|别查|不要查|别说|不想|忘掉|撤回|删除|置顶|静音|#")
+    }
+    if !readQuestion.isEmpty {
+      return answer.count <= 60
+        && !Dialogue.matches(answer, "换个话题|说点别的|另外|先不管|算了|不说这个|再问|删|撤回|记住|记一下|忘掉|收起|更新|修改|改成|置顶|静音|恢复|换成")
+        && !Dialogue.declinesStorage(answer)
+        && Dialogue.matches(answer, "^(?:我问的是|我指的是|我说的是|前者|后者|那.{1,18}呢|另一|还有那)|(?:刚才|说反了|说错了|拿错了).{0,36}(?:那|这|另|剩|还差).{0,16}(?:哪|什么|几|呢)")
+    }
     guard !answer.isEmpty, answer.count <= 48,
       !Dialogue.matches(answer, "换个话题|另外|说点别的|先不管|算了|不说这个|再问|[？?]|在哪|哪儿|怎么|什么时候")
     else { return false }
@@ -62,6 +81,55 @@ enum Dialogue {
 
   static func refersToOldRecord(_ text: String) -> Bool {
     matches(text, "(更正|修改|改一下|更新|替换|补充).{0,8}(之前|原来|那条|这条|记录|记忆)|说错了|说反了")
+  }
+
+  static func declinesStorage(_ text: String) -> Bool {
+    matches(text, "(?:别|不要|不用|不许|不必|禁止|无需|不想|不需要|不能|不准|不再|不)(?:再|给我|帮我|替我)?(?:把[^。！？；，,!?;]{1,24}?)?(?:记(?!得)|存|保存|记录|写入|留档)")
+  }
+
+  // A veto on one sentence must also protect its source bytes. Only
+  // disjoint, explicitly marked statements have an unambiguous scope.
+  static func independentFact(_ raw: String) -> String? {
+    let parts = raw.matches(of: #/[^。！？!?；;\n]+[。！？!?；;]?/#).map { clean(String($0.output)) }
+    let refused = parts.filter(declinesStorage)
+    guard !refused.isEmpty,
+      refused.allSatisfy({ part in
+        !matches(part, "刚才|上一|前面|前边|全[部文]|整[条段]|都别|都不要|以上|下面|后面|接下来")
+          && matches(part, "^.{2,}[，,].*(?:别|不|禁止|无需)")
+      })
+    else { return nil }
+    let choices = parts.filter {
+      !declinesStorage($0)
+        && !matches($0, "假如|假设|要是|也许|可能|想象|开玩笑|[？?]")
+        && matches($0, "记住|记下|记一下|记好|保存|存下|改一下|更正|改成|更新|补充")
+    }
+    guard choices.count == 1, let choice = choices.first,
+      raw.components(separatedBy: choice).count == 2
+    else { return nil }
+    return choice
+  }
+
+  static func aside(_ text: String) -> String? {
+    guard let question = text.split(whereSeparator: { "。！!；;\n".contains($0) }).last.map({ clean(String($0)) }),
+      question.count <= 120, question.hasSuffix("？") || question.hasSuffix("?"),
+      matches(question, "^(对了|顺便|另外).{1,45}(?:可以|能不能|还能|怎么|能否)"),
+      !matches(question, "记[忆得住]|帮我|之前|上次|刚才|[删改]|发给|支付|下单"), !declinesStorage(question)
+    else { return nil }
+    return question
+  }
+
+  static func needsItineraryChoice(_ text: String) -> Bool {
+    matches(text, "先(?:去|到|在).{1,32}(?:再|之后|然后|接着|随后)(?:去|到|在).{1,28}[。，,]")
+      && matches(text, "(?:带的|用的|要带|拿的).{1,6}(?:放哪|放在哪|在哪|搁哪)")
+      && !matches(text, "分别|各自|第一|第二|前者|后者|两个|都放|都在|晚点|先用|后用")
+  }
+
+  static func needsOrder(_ text: String) -> Bool {
+    matches(text, "最后|最终|最近一次|先后|哪次在前|哪次在后")
+  }
+
+  static func unclearOrder(_ text: String) -> Bool {
+    matches(text, "(?:先后|顺序|谁先谁后|哪次在[前后]|哪个在[前后]).{0,12}(?:记不清|不记得|忘了|不确定|说不清|不明|无法确认)|(?:记不清|不记得|忘了|不确定|说不清|无法确认).{0,12}(?:先后|顺序|谁先谁后|哪次在[前后])")
   }
 
   // A passing wish is not a commitment. Leave explicit saves, repeated

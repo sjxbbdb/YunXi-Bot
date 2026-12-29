@@ -81,6 +81,190 @@ class RecallPathTests(unittest.TestCase):
             self.assertNotIn(value, response.get("reply", ""))
             self.assertNotIn(value, response.get("output", ""))
 
+    def test_turn_mixed_revision_keeps_only_the_authorized_source_bytes(self):
+        old = self.seed("窗边兰花每周一喷水。")
+        before = self.call("state")
+        allowed = "兰花喷水那条改一下，以后每周二喷水。"
+        private = "下周二如果去外地我可能让同事帮忙，这句别记。"
+        corrected = "窗边兰花每周二喷水。"
+        r, calls = self.chat(
+            allowed + private, {"op": "revise", "query": "兰花"},
+            {"op": "revise", "target": old["id"], "text": corrected},
+        )
+        self.assertEqual(r["action"], "revise")
+        preview = r["pending"]["description"]
+        self.assertIn(allowed, preview)
+        self.assertNotIn("同事", preview)
+        self.assertNotIn("同事", json.dumps(calls, ensure_ascii=False))
+        self.assert_library_unchanged(before)
+        state = self.call("approve", token=r["pending"]["token"])
+        self.assertEqual([x["text"] for x in state["records"]], [corrected])
+        source = json.loads(self.call("source", target=state["records"][0]["id"])["output"])
+        self.assertEqual(source["text"], allowed)
+        self.assertEqual(source["end"], len(allowed.encode()))
+        self.assertEqual(source["total"], len((allowed + private).encode()))
+        self.assertNotIn("同事", self.call("history", target=state["records"][0]["id"])["output"])
+
+    def test_turn_denial_and_an_unscoped_hypothesis_never_create_an_add_preview(self):
+        before = self.call("state")
+        for msg in ["要是搬家就把相机放在阁楼，先别记。", "记一下我想换班。刚才那句别记了。",
+                    "记住杯子在桌上，别记我的私事。", "存下后备钥匙在床下。算了，全部别保存。"]:
+            result, _ = self.chat(msg, {"op": "add", "text": msg})
+            self.assert_read_only(result, before)
+
+    def test_turn_rejected_preamble_and_unrelated_question_stay_out_of_storage(self):
+        first = "今天只是试用柠檬味，这个不要存。"
+        active = "记一下，我平时买牙膏选薄荷味。"
+        aside = "顺便问一下，塑料瓶可以回收吗？"
+        msg = first + active + aside
+        before = self.call("state")
+        r, calls = self.chat(msg, {"op": "add", "text": active}, {"reply": "先看看回收标志。"})
+        self.assertIn("回收标志", r["reply"])
+        self.assertNotIn("柠檬", json.dumps(calls, ensure_ascii=False))
+        self.assertNotIn("塑料瓶", r["pending"]["description"])
+        self.assert_library_unchanged(before)
+        state = self.call("approve", token=r["pending"]["token"])
+        source = json.loads(self.call("source", target=state["records"][0]["id"])["output"])
+        self.assertEqual(source["text"], active)
+        self.assertEqual(source["start"], len(first.encode()))
+        self.assertEqual(source["total"], len(msg.encode()))
+
+    def test_turn_last_location_keeps_order_uncertainty_without_an_unrelated_aside(self):
+        self.seed("运动手环放在工作台左下角。")
+        self.seed("运动手环也放在行李箱外袋。两次先后顺序记不清了。给邻居带礼物。")
+        before = self.call("state")
+        r, calls = self.chat(
+            "运动手环最后放在哪儿？", {"op": "search", "query": "运动手环"},
+            {"reply": "最后在行李箱外袋。"}, {"reply": "最后在行李箱外袋。"},
+        )
+        self.assertEqual(len(calls), 1, "conflicting records must not be sent for a speculative answer")
+        self.assertIn("记不清", r["output"])
+        for word in ("工作台", "行李箱"):
+            self.assertIn(word, r["output"])
+            self.assertIn(word, r["reply"])
+        self.assertNotIn("礼物", r["reply"])
+        self.assertNotIn("礼物", r["output"])
+        self.assertRegex(r["reply"], "无法确定|先后|不能确定")
+        self.assertNotIn("最后在行李箱", r["reply"])
+        self.assert_read_only(r, before)
+
+    def test_turn_caution_elsewhere_cannot_hide_a_definite_last_place_claim(self):
+        self.seed("相机包放在高柜顶。")
+        self.seed("相机包也放在储物间。两次谁先谁后记不清了。")
+        before = self.call("state")
+        r, _ = self.chat(
+            "我现在找相机包，最后放在哪个地方了？", {"op": "search", "query": "相机包"},
+            {"reply": "先后记不清，但最后一次肯定在储物间，不确定哪一层。"},
+            {"reply": "先后记不清，但最后一次肯定在储物间，不确定哪一层。"},
+        )
+        self.assertNotIn("肯定在", r["reply"])
+        for word in ("高柜", "储物间", "先后"):
+            self.assertIn(word, r["reply"])
+        self.assert_read_only(r, before)
+
+    def test_turn_veto_with_an_object_before_the_verb_is_enforced_locally(self):
+        approved = "记一下备用毛巾在蓝盒。"
+        private = "今天有个外号叫紫色钟摆，不要把这个外号记进记忆库。"
+        msg = private + approved
+        before = self.call("state")
+        r, calls = self.chat(msg, {"op": "add", "text": msg})
+        self.assertNotIn("紫色钟摆", json.dumps(calls, ensure_ascii=False))
+        self.assertNotIn("紫色钟摆", r["pending"]["description"])
+        self.assertIn(approved, r["pending"]["description"])
+        self.call("cancel", token=r["pending"]["token"])
+        self.assert_library_unchanged(before)
+
+    def test_turn_cancelled_edit_can_only_recheck_the_committed_record_once(self):
+        old = self.seed("周三下午去修自行车。")
+        self.seed("周日中午去听音乐会。")
+        before = self.call("state")
+        edited = "周五上午去修自行车。"
+        request = "刚才那条先别改。现在库里记的是什么时候？"
+        def preview_and_cancel():
+            r, _ = self.chat(
+                "把修自行车那条改到周五上午。", {"op": "revise", "query": "修自行车"},
+                {"op": "revise", "target": old["id"], "text": edited})
+            self.call("cancel", token=r["pending"]["token"])
+        preview_and_cancel()
+        r, calls = self.chat(request, {"op": "clarify"})
+        self.assertIn("周三下午", r["reply"])
+        self.assertNotIn("周五", json.dumps(calls, ensure_ascii=False))
+        self.assert_not_in_answer(r, "周日", "周五")
+        self.assert_read_only(r, before)
+        for mode in ("used", "elapsed", "wrong-op", "changed-topic", "switch"):
+            if mode != "used":
+                preview_and_cancel()
+            if mode == "elapsed":
+                self.clock += timedelta(minutes=31)
+            if mode == "switch":
+                self.call("switch", library="离线回查")
+            q = ("换个话题。" if mode == "changed-topic" else "") + request
+            r, calls = self.chat(q, {"op": "revise" if mode == "wrong-op" else "clarify"})
+            self.assert_not_in_answer(r, "周三", "周五", "周日")
+            self.assertNotIn("周五", json.dumps(calls, ensure_ascii=False))
+            self.assert_read_only(r, before)
+
+    def test_turn_sequence_is_clarified_then_resolved_using_the_user_question_only(self):
+        self.seed("洗衣店取衣凭条放在短外套的口袋。")
+        self.seed("健身馆的入场凭条放在大包的内层。")
+        before = self.call("state")
+        question = "我先去洗衣店取衣，之后去健身馆。出门带的凭条放哪儿？"
+        r, _ = self.chat(question, {"op": "search", "query": "健身馆凭条"}, {"reply": "在大包的内层。"})
+        self.assertEqual(r["action"], "clarify")
+        self.assert_read_only(r, before)
+        r, calls = self.chat(
+            "我问的是后面要用的那张。", {"op": "search", "query": "健身馆入场凭条"},
+            {"reply": "在大包的内层。"},
+        )
+        self.assertIn(question, calls[0].get("previousQuestion", ""))
+        self.assertIn(question, calls[-1].get("previousQuestion", ""))
+        self.assertIn("大包", calls[-1]["evidence"])
+        self.assert_read_only(r, before)
+
+    def test_turn_short_read_continuation_is_read_only_and_does_not_replay_answers(self):
+        self.seed("大号雨披平时放在门边。")
+        self.seed("小号雨披平时放在沙发后面。")
+        before = self.call("state")
+        q = "我取了大号雨披，另一件在哪儿？"
+        self.chat(q, {"op": "search", "query": "雨披"}, {"reply": "模型的无效猜测。"})
+        r, calls = self.chat(
+            "等等，我说反了，拿的是小的。那剩下这件在哪儿？",
+            {"op": "search", "query": "大号雨披"}, {"reply": "在门边。"},
+        )
+        self.assertIn(q, calls[0].get("previousQuestion", ""))
+        self.assertNotIn("无效猜测", json.dumps(calls, ensure_ascii=False))
+        self.assertIn("门边", calls[-1]["evidence"])
+        self.assert_read_only(r, before)
+        self.chat(q, {"op": "search", "query": "雨披"}, {"reply": "小号在沙发后。"})
+        r, calls = self.chat("那大号那件呢？", {"op": "add", "text": "那大号那件呢？"})
+        self.assertIn(q, calls[0].get("previousQuestion", ""))
+        self.assert_read_only(r, before)
+
+    def test_turn_previous_search_is_dropped_on_timeout_switch_or_topic_change(self):
+        self.seed("小号雨披放在五斗柜中间。")
+        q = "小号雨披放在哪儿？"
+        for mode in ("topic", "elapsed", "midnight", "revision", "switch", "unrelated", "denied"):
+            with self.subTest(mode=mode):
+                self.clock = self.clock.replace(hour=23, minute=59) if mode == "midnight" else self.clock.replace(hour=9, minute=0)
+                self.chat(q, {"op": "search", "query": "雨披"}, {"reply": "在五斗柜。"})
+                text = "那大号那件呢？"
+                if mode == "topic":
+                    text = "换个话题，那大号那件呢？"
+                if mode == "unrelated":
+                    text = "我晚饭想吃饺子。"
+                if mode == "elapsed":
+                    self.clock += timedelta(minutes=31)
+                if mode == "midnight":
+                    self.clock += timedelta(minutes=2)
+                if mode == "revision":
+                    self.seed("另外存了一张新的借书证。")
+                if mode == "switch":
+                    self.call("switch", library="离线回查")
+                if mode == "denied":
+                    text = "那大号那件别记。"
+                _, calls = self.chat(text, {"op": "skip"})
+                self.assertNotIn(q, json.dumps(calls, ensure_ascii=False))
+
     def test_scope_filters_shared_stop_before_answer_even_on_retry(self):
         self.seed("合唱团在青云桥的石狮旁集合。跟快线换乘没关系。")
         self.seed("办公室快线在青云桥北侧报亭换乘。")
