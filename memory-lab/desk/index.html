@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>记忆工作台</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #faf9f5; --surface: #fffefa; --rail: #eeeee6; --aside: #f5f5ee;
+  --ink: #232d26; --muted: #59655a; --green: #254e3b; --green-deep: #1c3c2e;
+  --tint: #dfe8da; --line: #dedfd4; --soft-line: #e9e9df; --rust: #8c362e;
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--paper); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid #518165; outline-offset: 2px; }
+button, input, textarea, select, summary { -webkit-tap-highlight-color: transparent; }
+button, input, textarea, select { border: 1px solid var(--line); border-radius: 8px; }
+input, textarea, select { background: var(--surface); padding: 9px 11px; min-width: 0; }
+input::placeholder, textarea::placeholder { color: #727b72; }
+textarea { resize: vertical; }
+button { background: var(--surface); padding: 7px 12px; font-weight: 550; }
+button:not(:disabled):hover { background: #f0f2e8; border-color: #bcc8b9; }
+button.primary, button.icon-send { background: var(--green); color: white; border-color: var(--green); }
+button.primary:not(:disabled):hover, button.icon-send:not(:disabled):hover { background: var(--green-deep); }
+button.danger { background: var(--rust); color: white; border-color: var(--rust); }
+button.danger:not(:disabled):hover { background: #732c25; }
+button.quiet { background: transparent; border-color: transparent; }
+.icon { display: inline-block; width: 18px; height: 18px; flex: 0 0 auto; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button { padding: 5px; width: 30px; height: 30px; display: inline-grid; place-items: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 27px; line-height: 1.25; letter-spacing: -.04em; }
+h2 { font-size: 16px; line-height: 1.45; }
+h3 { font-size: 13px; }
+.subtle { color: var(--muted); font-size: 12px; }
+.mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+.wrap, pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+.frame { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(285px, 25%); height: 100vh; height: 100dvh; overflow: hidden; }
+.rail, .main, .inspector { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.rail { background: var(--rail); border-right: 1px solid var(--line); padding: 25px 14px 15px; }
+.brand { display: flex; gap: 10px; align-items: center; padding: 0 9px; margin-bottom: 29px; }
+.mark { height: 35px; width: 35px; border-radius: 10px; display: grid; place-items: center; color: #eff0df; background: var(--green); box-shadow: 0 1px 2px #243e2f28; flex: 0 0 auto; }
+.mark .icon { width: 21px; height: 21px; }
+.brand strong { display: block; font-size: 16px; line-height: 1.4; letter-spacing: -.04em; }
+.brand small { display: block; color: var(--muted); font-size: 10px; margin-top: 1px; }
+.nav { display: grid; gap: 4px; }
+.nav button, .library-row, .rail-foot button { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; }
+.nav button { padding: 8px 11px; }
+.nav button[aria-current="page"] { background: #dbe6d8; color: #204532; border-color: #d4e0d2; }
+.nav button .count { margin-left: auto; color: var(--muted); font-size: 11px; }
+.rail-section { display: flex; flex: 1; flex-direction: column; min-height: 0; margin-top: 25px; border-top: 1px solid var(--line); padding-top: 14px; }
+.section-label { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 6px 11px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .06em; }
+.libraries { display: flex; flex-direction: column; gap: 3px; overflow: auto; min-height: 0; }
+.library-row { border: 1px solid transparent; padding: 7px 10px; background: none; }
+.library-row[aria-current="true"] { border-color: #d9e0d3; background: #f7f8f0; color: var(--green-deep); opacity: 1; }
+.library-row .name, .library-chip span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.library-row .icon:last-child { margin-left: auto; width: 14px; height: 14px; }
+.libraries .subtle { padding: 4px 11px; }
+.rail-foot { margin-top: 14px; padding-top: 9px; border-top: 1px solid var(--line); }
+.rail-foot button { color: var(--muted); padding: 7px 9px; font-size: 12px; }
+.rail-foot button:not(:disabled):hover { color: var(--rust); background: #f7ede8; border-color: #e7d5cb; }
+.rail-foot .icon { width: 15px; height: 15px; }
+.main-head { min-height: 100px; padding: 25px 26px 19px; border-bottom: 1px solid var(--soft-line); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.main-head p { margin-top: 4px; }
+.library-chip { display: flex; align-items: center; gap: 6px; color: var(--green-deep); background: #edf0e7; border: 1px solid #e0e5d9; padding: 5px 9px; border-radius: 7px; font-size: 11px; max-width: 42%; }
+.library-chip .icon { width: 14px; height: 14px; }
+.panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.scroll { overflow: auto; min-height: 0; flex: 1; }
+.chat-flow { display: flex; flex-direction: column; padding: 22px 26px; }
+.chat-empty { margin: auto; padding: 12px 0 24px; text-align: center; max-width: 360px; }
+.chat-empty h2 { margin-top: 16px; font-size: 23px; letter-spacing: -.045em; }
+.chat-empty p { color: var(--muted); margin: 7px auto 13px; font-size: 13px; }
+.hero { width: 192px; height: 120px; margin: auto; display: block; }
+.chat-log { display: flex; flex-direction: column; gap: 20px; margin: auto 0 0; }
+.message { max-width: 92%; }
+.message.user { align-self: flex-end; max-width: 84%; }
+.message strong { display: block; font-size: 11px; color: var(--muted); padding: 0 2px 5px; }
+.message.user strong { text-align: right; }
+.message-body { border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
+.message.user .message-body { background: var(--tint); border-color: #d5e1d2; }
+.composer-area { padding: 0 26px 19px; flex: 0 0 auto; }
+.composer { border: 1px solid #cdd5c8; background: var(--surface); border-radius: 12px; box-shadow: 0 2px 8px #2636290b; }
+.composer:focus-within { border-color: #83a08a; }
+.composer textarea { display: block; width: 100%; resize: none; border: 0; outline: none; padding: 12px 13px 4px; background: transparent; min-height: 57px; max-height: 120px; border-radius: 12px 12px 0 0; }
+.composer-foot { display: flex; align-items: center; justify-content: space-between; padding: 7px 8px 8px 12px; gap: 8px; }
+.model-button { display: inline-flex; align-items: center; gap: 7px; padding: 5px 7px; color: var(--green-deep); border: 1px solid #e5e8de; background: #f5f6ef; font-size: 11px; min-width: 0; max-width: calc(100% - 47px); }
+.model-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-button .icon { width: 13px; height: 13px; }
+.composer-note { padding: 6px 2px 0; }
+.icon-send { display: grid; place-items: center; padding: 7px; width: 33px; height: 33px; border-radius: 8px; }
+.record-tools { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 18px 24px 8px; }
+.search-form { display: flex; gap: 6px; min-width: 0; }
+.search-form input { width: 100%; flex: 1; }
+.search-form select { font-size: 12px; padding-inline: 6px; }
+.search-form button { width: 36px; display: grid; place-items: center; padding: 6px; }
+.record-region { padding: 8px 24px 20px; }
+.record-region header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+.record-kinds { display: flex; gap: 5px; margin-bottom: 12px; }
+.record-kinds button { padding: 5px 9px; font-size: 11px; }
+.record-kinds button[aria-pressed="true"] { background: #dfe9db; border-color: #cadac7; color: var(--green-deep); }
+.record-list { display: grid; gap: 8px; }
+.record { display: block; width: 100%; text-align: left; padding: 10px 12px; }
+.record[aria-pressed="true"] { background: #e9efe5; border-color: #a9bca9; }
+.record-meta { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 450; align-items: baseline; }
+.record-meta .mono { color: var(--green); font-weight: 700; }
+.record-text { line-height: 1.5; font-weight: 550; margin: 3px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.tag { padding: 1px 6px; background: #edf0e7; color: #4a5e4d; border: 1px solid #e0e6d9; border-radius: 5px; font-size: 10px; font-weight: 500; overflow-wrap: anywhere; max-width: 100%; }
+.section-empty { border: 1px dashed #d9ded3; border-radius: 10px; text-align: center; padding: 37px 12px; color: var(--muted); margin-top: 12px; }
+.section-empty h2 { margin: 5px 0 2px; color: var(--ink); }
+.section-empty .icon { height: 22px; width: 22px; color: var(--green); }
+.results, .readout, .side-card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px; }
+.results { margin-bottom: 16px; }
+pre { margin: 0; font-family: inherit; font-size: inherit; line-height: 1.65; }
+.results pre { font-size: 13px; }
+.settings { padding: 22px 25px; }
+.settings-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-width: 570px; padding: 19px; }
+.settings-card h2 { margin-bottom: 4px; }
+.settings-form { display: grid; gap: 14px; margin-top: 15px; }
+.field { display: grid; gap: 4px; font-weight: 600; }
+.field input, .field select, .field textarea, .field small { font-weight: 400; }
+.settings-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.settings-foot button { margin-left: auto; }
+.inspector { border-left: 1px solid var(--line); background: var(--aside); }
+.inspector-head { min-height: 100px; padding: 25px 17px 19px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; }
+.inspector-head h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.inspector-head p { padding-top: 3px; }
+.inspector-body { padding: 15px 15px 19px; }
+.side-card { margin-bottom: 10px; }
+.side-card h3 { display: flex; align-items: center; gap: 7px; color: var(--green-deep); }
+.side-card .icon { width: 15px; height: 15px; }
+.side-card p, .side-card pre { margin-top: 6px; }
+.side-card pre, .readout pre { font-size: 12px; }
+#detail-section { margin-bottom: 15px; }
+.readout summary { margin-top: 8px; color: var(--muted); cursor: pointer; font-size: 11px; }
+#detail-raw { margin-top: 5px; font-size: 11px; color: var(--muted); }
+.record-facts { margin-bottom: 11px; }
+.record-facts .wrap { margin: 6px 0; }
+.detail-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-bottom: 8px; }
+.detail-tabs button { white-space: nowrap; font-size: 11px; padding: 6px 3px; }
+.detail-tabs button[aria-pressed="true"] { color: var(--green-deep); background: #dfe9db; border-color: #cadac7; }
+.actions { display: grid; gap: 8px; margin-top: 12px; }
+.action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.action-grid button { min-width: 0; font-size: 12px; padding: 6px 3px; overflow-wrap: anywhere; }
+.actions details { border: 1px solid var(--line); background: #f8f9f1; border-radius: 8px; padding: 7px; }
+.actions summary { cursor: pointer; color: var(--green-deep); font-size: 12px; font-weight: 600; }
+.actions details .action-grid { margin-top: 6px; }
+button.warning { color: var(--rust); }
+.approval { margin: 12px 24px 0; padding: 11px 13px; border: 1px solid #dbcdb3; border-radius: 9px; background: #f7efdc; flex: 0 0 auto; }
+.approval h2 { font-size: 13px; color: #6d4b20; }
+.approval pre { font-size: 12px; margin: 4px 0 8px; max-height: 22vh; overflow: auto; }
+.approval-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.approval-actions button { font-size: 12px; }
+.feedback { min-height: 27px; flex: 0 0 auto; background: #f4f5ed; border-top: 1px solid var(--soft-line); padding: 4px 11px; display: flex; gap: 6px; align-items: baseline; font-size: 11px; color: var(--muted); }
+.feedback span { overflow-wrap: anywhere; }
+.feedback.error { background: #faece7; color: #783329; }
+.feedback button { margin-left: auto; flex: 0 0 auto; padding-block: 1px; font-size: 11px; }
+.indicator { display: inline-block; width: 7px; height: 7px; background: #92836a; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.indicator.ready { background: #4d825c; }
+dialog { width: min(440px, calc(100vw - 34px)); border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 24px 70px #23352835; }
+dialog::backdrop { background: #28362a52; }
+dialog form { padding: 20px; display: grid; gap: 10px; }
+dialog h2 { font-size: 18px; }
+dialog p { font-size: 12px; color: var(--muted); }
+dialog textarea { width: 100%; min-height: 100px; }
+dialog footer { display: flex; justify-content: flex-end; gap: 7px; margin-top: 5px; }
+dialog .dialog-error { color: var(--rust); }
+@media (max-width: 1150px) {
+  .frame { grid-template-columns: 190px minmax(0, 1fr) 275px; }
+  .rail { padding-inline: 11px; }
+  .main-head, .chat-flow, .composer-area, .settings { padding-inline: 20px; }
+  .record-tools, .record-region { padding-inline: 17px; }
+  .approval { margin-inline: 17px; }
+}
+@media (max-width: 850px) {
+  .frame { grid-template-columns: 160px minmax(0, 1fr) 225px; }
+  .rail { padding-inline: 8px; }
+  .main-head, .chat-flow, .composer-area, .settings { padding-inline: 13px; }
+  .inspector-body { padding-inline: 10px; }
+  .record-tools { display: flex; flex-wrap: wrap; }
+  .search-form { flex: 1 1 220px; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M12 4 5 9m7-5 7 5M5 9v7m14-7v7m-14 0 7 4m7-4-7 4M5 9l7 4 7-4m-7 4v7"/><circle cx="12" cy="4" r="1.15" fill="currentColor" stroke="none"/><circle cx="5" cy="9" r="1.15" fill="currentColor" stroke="none"/><circle cx="19" cy="9" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="1.15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14A2.5 2.5 0 0 1 21.5 7v8a2.5 2.5 0 0 1-2.5 2.5h-8L5 21v-3.5A2.5 2.5 0 0 1 2.5 15V7A2.5 2.5 0 0 1 5 4.5Z"/><path d="M7.5 9.5h9m-9 4H13"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16m4-11h4m-4 5h4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13m-7 4v5m3-5v5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h3m4 0h9"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 6.5h6.5l2 2h7A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V8a1.5 1.5 0 0 1 1-1.5Z"/><path d="M8.5 14h7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16m3-11h1m-1 4h1"/></symbol>
+  <symbol id="i-trace" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10m10-5h-2a4 4 0 0 0-4 4v3H8"/></symbol>
+  <symbol id="i-source" viewBox="0 0 24 24"><path d="M10 7H7a5 5 0 0 0 0 10h3m4-10h3a5 5 0 0 1 0 10h-3m-6-5h8"/></symbol>
+</svg>
+<div class="frame">
+  <aside class="rail" aria-label="工作台导航">
+    <div class="brand">
+      <span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg></span>
+      <div><strong>记忆工作台</strong><small>独立记忆库</small></div>
+    </div>
+    <nav class="nav" aria-label="功能">
+      <button type="button" class="quiet" data-view="chat" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>对话</button>
+      <button type="button" class="quiet" data-view="records"><svg class="icon" aria-hidden="true"><use href="#i-record"/></svg>记忆记录 <span id="record-count" class="count"></span></button>
+      <button type="button" class="quiet" data-view="bin"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>回收站 <span id="bin-count" class="count"></span></button>
+      <button type="button" class="quiet" data-view="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>模型设置</button>
+    </nav>
+    <div class="rail-section">
+      <div class="section-label">记忆库 <button type="button" id="new-library" class="quiet icon-button" data-request title="新建记忆库" aria-label="新建记忆库"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <div id="libraries" class="libraries" aria-label="可用记忆库"></div>
+    </div>
+    <div class="rail-foot">
+      <button type="button" id="destroy-library" class="quiet" data-library><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>销毁当前库…</button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="main-head">
+      <div><h1 id="page-title">对话</h1><p id="page-note" class="subtle">在当前记忆库中对话与回查</p></div>
+      <span id="library-chip" class="library-chip" hidden><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg><span id="library-name"></span></span>
+    </header>
+    <section id="approval" class="approval" aria-labelledby="approval-title" hidden>
+      <h2 id="approval-title" tabindex="-1">有一项操作待确认</h2>
+      <pre id="approval-description"></pre>
+      <div class="approval-actions"><button type="button" id="cancel-op">取消操作</button><button type="button" id="approve-op" class="primary">确认执行</button></div>
+    </section>
+    <section id="view-chat" class="panel" aria-label="对话">
+      <div id="chat-flow" class="scroll chat-flow">
+        <div id="chat-empty" class="chat-empty">
+          <svg class="hero" viewBox="0 0 192 120" fill="none" aria-hidden="true">
+            <defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#a1ad98"/></pattern></defs>
+            <rect x="5" y="5" width="182" height="110" rx="14" fill="#f0f1e9" stroke="#e2e5d9"/>
+            <rect x="16" y="15" width="160" height="91" rx="8" fill="url(#dots)" opacity=".65"/>
+            <path d="M45 51 73 28h36l23 28 24 20M45 51l22 36 29 11 39-13 21-9M73 28l23 31 13-31M45 51l51 8 36-3m-65 31 29-28v39m0-39 39 26" stroke="#78947b" stroke-width="1.2"/>
+            <circle cx="96" cy="59" r="15" fill="#e0eadd" stroke="#91aa91"/><circle cx="96" cy="59" r="7" fill="#37694e"/>
+            <circle cx="73" cy="28" r="4" fill="#83a68c"/><circle cx="109" cy="28" r="3.5" fill="#b8c9b7"/>
+            <circle cx="45" cy="51" r="5" fill="#568266"/><circle cx="132" cy="56" r="5" fill="#568266"/>
+            <circle cx="67" cy="87" r="4.5" fill="#83a68c"/><circle cx="96" cy="98" r="3.5" fill="#a3bba6"/>
+            <circle cx="135" cy="85" r="3.5" fill="#a3bba6"/><circle cx="156" cy="76" r="4" fill="#83a68c"/>
+          </svg>
+          <h2>开始对话</h2>
+          <p id="chat-empty-note">配置模型后，即可用自然语言查找和更新记忆。</p>
+          <button type="button" id="empty-settings" data-view="settings" class="quiet">打开模型设置 <span aria-hidden="true">→</span></button>
+          <button type="button" id="empty-create" class="quiet" data-request hidden>新建记忆库 <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="chat-log" class="chat-log" role="log" aria-label="消息" hidden></div>
+      </div>
+      <div class="composer-area">
+        <form id="chat-form" class="composer">
+          <label for="chat-text" class="sr-only">消息</label>
+          <textarea id="chat-text" rows="2" placeholder="输入消息…" spellcheck="false"></textarea>
+          <div class="composer-foot">
+            <button id="model-chip" class="model-button" type="button" data-view="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span id="model-chip-label">设置模型</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            <button id="chat-send" class="icon-send" type="submit" title="发送" aria-label="发送"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+          </div>
+        </form>
+        <p class="composer-note subtle">Enter 发送 · Shift + Enter 换行 · 消息与必要的记忆片段将发给所选模型</p>
+      </div>
+    </section>
+    <section id="view-records" class="panel" aria-label="记忆记录" hidden>
+      <div class="record-tools">
+        <form id="search-form" class="search-form" role="search">
+          <label for="search-mode" class="sr-only">检索方式</label>
+          <select id="search-mode" title="联想只查当前适合主动提及的记录"><option value="search">明确查询</option><option value="ambient">主动联想</option></select>
+          <label for="search-text" class="sr-only">检索词</label>
+          <input id="search-text" type="search" placeholder="搜索正文、日期或编号" required>
+          <button type="submit" data-library title="检索记忆" aria-label="检索记忆"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+        </form>
+        <button type="button" id="new-record" class="primary" data-library>＋ 新增记忆</button>
+      </div>
+      <div class="record-region scroll">
+        <div class="record-kinds" aria-label="记忆状态">
+          <button type="button" data-kind="records" aria-pressed="true">当前记录</button>
+          <button type="button" data-kind="expired" aria-pressed="false">已过期</button>
+        </div>
+        <div id="search-results" class="results" hidden>
+          <header><h2 id="search-title">检索结果</h2><button type="button" id="clear-search" class="quiet">返回全部</button></header>
+          <pre id="search-output"></pre>
+        </div>
+        <header><h2 id="records-heading">全部记忆</h2><span id="record-total" class="subtle"></span></header>
+        <div class="record-list" id="records"></div>
+        <div id="record-empty" class="section-empty"><svg class="icon" aria-hidden="true"><use href="#i-record"/></svg><h2 id="record-empty-title">暂无记忆</h2><p id="record-empty-note" class="subtle">点击「新增记忆」手动保存一条记录。</p></div>
+      </div>
+    </section>
+    <section id="view-bin" class="panel" aria-label="回收站" hidden>
+      <div class="record-region scroll" style="padding-top:19px">
+        <header><h2>已移到回收站</h2><span id="bin-total" class="subtle"></span></header>
+        <div class="record-list" id="bin"></div>
+        <div id="bin-empty" class="section-empty"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><h2>回收站为空</h2><p class="subtle">移入回收站的记录可随时恢复。</p></div>
+      </div>
+    </section>
+    <section id="view-settings" class="panel" aria-label="模型设置" hidden>
+      <div class="settings scroll">
+        <div class="settings-card">
+          <h2>对话模型</h2>
+          <p class="subtle">对话使用此处选定的模型。手动管理记忆可直接使用。</p>
+          <form id="settings-form" class="settings-form" autocomplete="off">
+            <label class="field">服务<select id="provider"><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="codex">Codex 本机登录</option></select></label>
+            <label class="field">模型名称<input id="model" type="text" list="model-options" spellcheck="false" autocapitalize="off" required><datalist id="model-options"></datalist></label>
+            <label id="key-field" class="field">API 密钥<input id="key" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="输入新密钥"><small class="subtle">密钥只在本次运行中使用。留空沿用本次运行中的现有密钥。</small></label>
+            <p id="vault-note" class="subtle" hidden>使用已保存的测试密钥时，macOS 可能提示 cloud 访问「记忆工作台 · OpenAI 测试」。请在系统弹窗中输入登录钥匙串密码，通常与 Mac 登录密码相同。不要在此处填写电脑密码。</p>
+            <p id="codex-note" class="subtle" hidden>通过本机 Codex 已有登录调用。</p>
+            <div class="settings-foot"><span id="settings-status" class="subtle"><span class="indicator" id="ready-dot"></span><span id="ready-label">正在读取配置</span></span><button type="submit" data-request class="primary">应用设置</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+    <div id="feedback" class="feedback">
+      <span id="feedback-message" role="status" aria-live="polite">正在连接工作台…</span>
+      <button type="button" id="reload" hidden>重试</button>
+    </div>
+  </main>
+  <aside class="inspector" aria-labelledby="inspector-title">
+    <header class="inspector-head"><h2 id="inspector-title"><svg class="icon" aria-hidden="true"><use href="#i-split"/></svg><span id="inspector-label">读取与操作</span></h2><p id="inspector-note" class="subtle">查看对话引用和操作状态</p></header>
+    <div class="scroll inspector-body">
+      <div id="detail-section" hidden>
+        <div id="record-facts" class="record-facts"></div>
+        <div id="detail-tabs" class="detail-tabs" aria-label="记录信息">
+          <button type="button" data-detail="get">详情</button>
+          <button type="button" data-detail="source">来源</button>
+          <button type="button" data-detail="history">历史</button>
+          <button type="button" data-detail="policy">策略</button>
+        </div>
+        <div class="readout">
+          <pre id="detail-output" aria-live="polite"></pre>
+          <details id="detail-extra" hidden><summary>查看完整记录与编号</summary><pre id="detail-raw"></pre></details>
+        </div>
+        <div id="record-actions" class="actions"></div>
+      </div>
+      <div id="inspect-overview">
+        <section class="side-card">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-source"/></svg><span id="evidence-title">读取依据</span></h3>
+          <p id="evidence-empty" class="subtle">对话调用记忆时，读取依据会显示在这里。</p><pre id="evidence" hidden></pre>
+        </section>
+        <section class="side-card">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-trace"/></svg>操作轨迹</h3>
+          <p id="trace-empty" class="subtle">查询或操作后，可在这里查看本次结果。</p><pre id="trace" hidden></pre>
+        </section>
+      </div>
+    </div>
+  </aside>
+</div>
+<dialog id="action-dialog" aria-labelledby="dialog-title">
+  <form id="dialog-form">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-note"></p>
+    <label id="dialog-field" class="field"><span id="dialog-label"></span><input id="dialog-input"><textarea id="dialog-text" rows="4"></textarea></label>
+    <p id="dialog-error" class="dialog-error" role="alert" hidden></p>
+    <footer><button id="dialog-close" type="button">取消</button><button id="dialog-submit" type="submit" class="primary">确认</button></footer>
+  </form>
+</dialog>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const providers = {
+  openai: { name: 'OpenAI', model: 'gpt-6.2-sol' },
+  deepseek: { name: 'DeepSeek', model: 'deepseek-flash', alternatives: ['deepseek-v4-pro'] },
+  codex: { name: 'Codex', model: 'gpt-6.2-sol' }
+};
+const pages = {
+  chat: ['对话', '在当前记忆库中对话与回查'],
+  records: ['记忆记录', '查找、补充和管理当前库的记忆'],
+  bin: ['回收站', '查看或恢复已移出的记忆'],
+  settings: ['模型设置', '选择对话使用的服务与模型']
+};
+const detailLabels = { get: '详情', source: '来源', history: '历史', policy: '策略' };
+const receipts = {
+  create: '记忆库已创建', switch: '已切换记忆库', destroy: '已打开终端确认，请在终端完成后刷新', configure: '模型设置已应用',
+  add: '记忆已保存', append: '已补充记忆', revise: '记忆已更正', expire: '已设置到期时间',
+  trash: '已移入回收站', restore: '记忆已恢复', mute: '已禁提', unmute: '已解除禁提',
+  pin: '已置顶', unpin: '已取消置顶', renew: '已取消到期', confirm: '已确认记忆',
+  approve: '待确认操作已执行', cancel: '待确认操作已取消'
+};
+const options = {
+  create: { title: '新建记忆库', label: '库名', submit: '创建并切换', kind: 'text' },
+  add: { title: '新增记忆', label: '记忆正文', submit: '预览新增', kind: 'textarea' },
+  append: { title: '补充记忆', label: '补充的原文', submit: '预览补充', kind: 'textarea', note: '补充内容会获得单独编号，并沿用当前记忆的概括。' },
+  revise: { title: '更正记忆', label: '更正后的全文', submit: '预览更正', kind: 'textarea', note: '更正沿用当前编号。可在历史中查看旧版本。' },
+  expire: { title: '设置到期时间', label: '本地日期和时间', submit: '预览期限', kind: 'datetime-local', note: '到期后，此记录停止用于当前查询和对话。' },
+  redact: { title: '预览撤回', label: '要撤回的原文片段', submit: '查看影响范围', kind: 'textarea', note: '填写需要撤回的完整原文片段。留空时预览整条撤回。确认预览后才会执行。' },
+  confirm: { title: '确认这条记忆', submit: '预览确认强化', note: '仅当你现在确认这条记忆仍然属实，才将本次确认计入记忆保持值。' }
+};
+let state = null;
+let busy = false;
+let view = 'chat';
+let recordKind = 'records';
+let selected = null;
+let detail = { op: 'get', output: '' };
+let searchResult = null;
+let pending = null;
+let pendingOp = '';
+let pendingRecord = null;
+let evidence = '';
+let trace = '';
+let modalAction = null;
+let settingsDraft = false;
+let awaitingTerminal = false;
+
+function localTime(iso) {
+  if (!iso) return '';
+  const date=new Date(iso);
+  if (isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat('zh-CN', {year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(date);
+}
+function node(tag, className, value) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (value !== undefined) element.textContent = value;
+  return element;
+}
+
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const use = document.createElementNS(ns, 'use');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', '#i-' + name);
+  svg.append(use);
+  return svg;
+}
+
+function button(label, listener, className) {
+  const value = node('button', className, label);
+  value.type = 'button';
+  value.addEventListener('click', listener);
+  return value;
+}
+
+function updateFeedback(message, error = false) {
+  byId('feedback-message').textContent = message;
+  byId('feedback').classList.toggle('error', error);
+  byId('reload').hidden = !awaitingTerminal && !error && (Boolean(state) || busy);
+  byId('reload').textContent = state ? '刷新状态' : '重试';
+}
+
+function updateControls() {
+  const blocked = busy || Boolean(pending) || !state;
+  all('[data-request]').forEach(control => control.disabled = blocked);
+  all('[data-library]').forEach(control => control.disabled = blocked || !state?.library);
+  byId('chat-send').disabled = blocked || !state?.ready || !byId('chat-text').value.trim();
+  byId('approve-op').disabled = busy;
+  byId('cancel-op').disabled = busy;
+  byId('reload').disabled = busy;
+  byId('dialog-submit').disabled = busy;
+  byId('dialog-close').disabled = busy;
+}
+
+function resetLibrarySurface() {
+  selected = null;
+  recordKind = 'records';
+  detail = { op: 'get', output: '' };
+  searchResult = null;
+  evidence = '';
+  trace = '';
+  byId('search-text').value = '';
+  byId('chat-text').value = '';
+  byId('chat-log').replaceChildren();
+  byId('chat-log').hidden = true;
+  byId('chat-empty').hidden = false;
+}
+
+async function request(op, fields = {}, apply) {
+  if (busy || (pending && !['approve', 'cancel', 'state'].includes(op))) return false;
+  const bridge = window.webkit?.messageHandlers?.desk;
+  if (!bridge || typeof bridge.postMessage !== 'function') {
+    updateFeedback('未连接桌面服务。请从 macOS 记忆工作台打开此页面。', true);
+    return false;
+  }
+  const previousState = state;
+  const previousPendingOp = pendingOp;
+  const subject = selectedRecord();
+  const context = subject && { ...selected, number: recordLabel(subject) };
+  busy = true;
+  updateControls();
+  updateFeedback(op === 'chat' ? '正在等待模型回复…' : '正在处理…');
+  byId('dialog-error').hidden = true;
+  let result;
+  try {
+    result = await bridge.postMessage({ op, ...fields });
+    if (!result || result.ok !== true) throw new Error(result?.error || '桌面服务未返回有效结果。');
+    if (typeof result.library !== 'string' || !Array.isArray(result.libraries) ||
+        !Array.isArray(result.records) || !Array.isArray(result.bin)) {
+      throw new Error('桌面服务返回的库状态不完整。');
+    }
+  } catch (error) {
+    let message = String(error?.message || '桌面服务调用失败。');
+    if (op==='approve' || op==='cancel') {pending=null;pendingOp='';pendingRecord=null;}
+    if (fields.key) message = message.split(fields.key).join('［已隐藏密钥］');
+    busy = false;
+    render();
+    updateFeedback(message, true);
+    if (byId('action-dialog').open) {
+      byId('dialog-error').textContent = message;
+      byId('dialog-error').hidden = false;
+    }
+    return false;
+  }
+  busy = false;
+  const { library, libraries, records, bin, expired, provider, model, ready } = result;
+  state = { library, libraries, records, bin, expired: Array.isArray(expired) ? expired : [], provider, model, ready };
+  const libraryDisappeared = previousState?.libraries.includes(library) && !libraries.includes(library);
+  if (previousState?.library !== library || libraryDisappeared) resetLibrarySurface();
+  if (result.pending && typeof result.pending.token === 'string' && result.pending.token &&
+      typeof result.pending.description === 'string') {
+    if (pending?.token !== result.pending.token) {
+      pendingOp = op;
+      pendingRecord = context;
+    }
+    pending = result.pending;
+  } else if (['approve', 'cancel', 'state'].includes(op)) {
+    pending = null;
+    pendingOp = '';
+    pendingRecord = null;
+  }
+
+  if (op !== 'configure') {
+    if (typeof result.trace === 'string' && result.trace.trim()) trace = result.trace;
+    if (op === 'chat' && result.usage?.calls) {
+      trace += '\n' + (result.servedModel || state.model) + ' · 调用 ' + result.usage.calls + ' 次';
+      trace += '\n输入 ' + result.usage.input_tokens + ' · 输出 ' + result.usage.output_tokens + ' tokens';
+    }
+    if (op === 'chat' || op === 'search' || op === 'ambient' || (op === 'approve' && previousPendingOp === 'chat')) {
+      evidence = typeof result.output === 'string' ? result.output : '';
+    }
+    if (op === 'source' && typeof result.output === 'string') evidence = readableDetail('source', result.output);
+  }
+  if (typeof apply === 'function') apply(result);
+  render();
+  const message = pending ? '等待确认操作' : receipts[op] || (op === 'state' ? '工作台已连接' : '操作完成');
+  if (receipts[op] && !pending) {
+    const operationOutput = op !== 'configure' && typeof result.output === 'string' ? result.output.trim() : '';
+    if (!result.trace) trace = operationOutput || message;
+    renderInspector();
+  }
+  updateFeedback(message);
+  if (pending) byId('approval-title').focus();
+  return true;
+}
+
+function changeView(next) {
+  if (view === 'settings' && next !== 'settings') byId('key').value = '';
+  if (view !== next) {
+    selected = null;
+    detail = { op: 'get', output: '' };
+  }
+  view = next;
+  render();
+}
+
+function render() {
+  byId('page-title').textContent = pages[view][0];
+  byId('page-note').textContent = pages[view][1];
+  for (const page of Object.keys(pages)) byId('view-' + page).hidden = page !== view;
+  all('.nav [data-view]').forEach(tab => {
+    if (tab.dataset.view === view) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  });
+  byId('library-chip').hidden = !state?.library;
+  byId('library-name').textContent = state?.library || '';
+  byId('library-chip').title = state?.library || '';
+  byId('record-count').textContent = state ? String(state.records.length) : '';
+  byId('bin-count').textContent = state ? String(state.bin.length) : '';
+  byId('approval').hidden = !pending;
+  byId('approval-description').textContent = pending?.description || '';
+
+  renderLibraries();
+  renderRecords();
+  renderSettings();
+  renderInspector();
+  updateControls();
+}
+
+function renderLibraries() {
+  const libraryList = byId('libraries');
+  libraryList.replaceChildren();
+  if (!state?.libraries.length) {
+    libraryList.append(node('p', 'subtle', state ? '暂无已保存的库' : '正在读取…'));
+    return;
+  }
+  for (const name of state.libraries) {
+    const item = button('', () => request('switch', { library: name }), 'library-row');
+    item.dataset.request = '';
+    item.append(icon('library'), node('span', 'name', name));
+    item.title = name;
+    if (name === state.library) {
+      delete item.dataset.request;
+      item.disabled = true;
+      item.setAttribute('aria-current', 'true');
+      item.append(icon('check'));
+    }
+    libraryList.append(item);
+  }
+}
+
+function recordLabel(record) {
+  return record.number || record.id;
+}
+
+function addTags(container, tags) {
+  if (!tags) return;
+  const group = node('span', 'tags');
+  for (const tag of tags.split(/[+,，、]/).map(text => text.trim()).filter(Boolean)) group.append(node('span', 'tag', tag));
+  if (group.childElementCount) container.append(group);
+}
+
+function recordButton(record, group) {
+  const element = button('', () => selectRecord(record, group), 'record');
+  element.setAttribute('aria-pressed', String(selected?.id === record.id && selected?.group === group));
+  const meta = node('div', 'record-meta');
+  meta.append(node('span', 'mono', recordLabel(record)), node('span', 'wrap', record.trashedAt ? '移入于 ' + localTime(record.trashedAt) : localTime(record.at)));
+  element.append(meta, node('p', 'record-text', record.text || ''));
+  addTags(element, record.tags);
+  return element;
+}
+
+function renderRecords() {
+  const records = state?.records || [];
+  const expired = state?.expired || [];
+  const bin = state?.bin || [];
+  const showExpired = recordKind === 'expired';
+  all('[data-kind]').forEach(tab => {
+    tab.setAttribute('aria-pressed', String(tab.dataset.kind === recordKind));
+    tab.textContent = tab.dataset.kind === 'expired' ? '暂不可用 · ' + expired.length : '当前记录 · ' + records.length;
+  });
+  byId('records').replaceChildren();
+  byId('bin').replaceChildren();
+  byId('search-results').hidden = !searchResult;
+  byId('search-title').textContent = searchResult ? (searchResult.op === 'ambient' ? '联想结果' : '查询结果') : '检索结果';
+  byId('search-output').textContent = searchResult?.output || '';
+  byId('records-heading').textContent = searchResult ? '结果中的当前记录' : showExpired ? '过期或依据不足的记忆' : '全部记忆';
+  const visible = searchResult ? records.filter(record => searchResult.labels.has(recordLabel(record))) : state?.[recordKind] || [];
+  for (const record of visible) byId('records').append(recordButton(record, recordKind));
+  for (const record of bin) byId('bin').append(recordButton(record, 'bin'));
+  byId('records-heading').hidden = Boolean(searchResult) && !visible.length;
+  byId('record-empty').hidden = Boolean(searchResult) || Boolean(visible.length);
+  byId('record-empty-title').textContent = showExpired ? '没有已过期的记忆' : '暂无记忆';
+  byId('record-empty-note').textContent = showExpired ? '记忆到期后会在这里显示。' : '点击「新增记忆」手动保存一条记录。';
+  byId('bin-empty').hidden = Boolean(bin.length);
+  byId('record-total').textContent = visible.length || !searchResult ? visible.length + ' 条' : '';
+  byId('bin-total').textContent = bin.length + ' 条';
+}
+
+function selectRecord(record, group) {
+  if (busy) return;
+  selected = { id: record.id, group };
+  detail = { op: group === 'expired' ? 'policy' : 'get', output: '' };
+  render();
+  if (group !== 'bin' && !pending) readDetail(detail.op);
+}
+
+function selectedRecord() {
+  if (!selected) return null;
+  return state?.[selected.group]?.find(record => record.id === selected.id) || null;
+}
+
+async function readDetail(op) {
+  const record = selectedRecord();
+  if (!record || busy || pending) return;
+  const previous = detail;
+  detail = { op, output: '正在读取…' };
+  renderInspector();
+  const ok = await request(op, { target: record.id }, result => {
+    detail = { op, output: typeof result.output === 'string' && result.output.trim() ? result.output : '没有可显示的' + detailLabels[op] + '。' };
+  });
+  if (!ok) {
+    detail = previous;
+    renderInspector();
+    updateControls();
+  }
+}
+
+function readableDetail(op, raw) {
+  if (op === 'source' && raw.startsWith('{')) {
+    try {
+      const source = JSON.parse(raw);
+      if (typeof source.text !== 'string') return raw;
+      const part = source.start === 0 && source.end === source.total ? '整条' : '片段';
+      const who = source.role === 'user' ? '你' : '助手';
+      return who + ' · ' + part + ' · ' + localTime(source.at) + '\n' + source.text;
+    } catch { return raw; }
+  }
+  if (op === 'policy') return raw.replace(/ true\b/g, ' 是').replace(/ false\b/g, ' 否');
+  const lines = raw.split('\n');
+  if (op === 'get' && lines[0].startsWith('#')) {
+    const focused = lines.filter(line => line.startsWith('概括　') || line.startsWith('同一件事的其他记录　') ||
+      (line.includes(' · 强度 ') && line.startsWith('  '))).map(line => line.trim().replace('　用 /看 编号 查看',''));
+    if (lines.some(line => line.includes('[未绑定来源]'))) focused.push('这条记录没有绑定聊天原话。');
+    else if (lines.some(line => line.includes('原话 · '))) focused.push('点「来源」可以核对当时的原话。');
+    return focused.join('\n') || raw;
+  }
+  if (op === 'history') return lines.map(line => {
+    const row = line.match(/^(\d{4}-\d{2}-\d{2}T\S+)  \S+  (.*)$/);
+    return row ? localTime(row[1]) + '\n' + row[2] : line;
+  }).filter(line => !line.startsWith('    [')).join('\n') || raw;
+  return raw;
+}
+
+function renderInspector() {
+  const record = selectedRecord();
+  const group = selected?.group;
+  byId('detail-section').hidden = !record;
+  byId('inspect-overview').hidden = false;
+  byId('inspector-label').textContent = record ? (group === 'bin' ? '回收站记录' : group === 'expired' ? '过期或依据不足' : '记忆详情') : '读取与操作';
+  byId('inspector-note').textContent = record ? recordLabel(record) : '查看记忆依据与最近操作';
+  byId('evidence').textContent = readableDetail('source', evidence);
+  byId('evidence').hidden = !evidence;
+  byId('evidence-empty').hidden = Boolean(evidence);
+  byId('trace').textContent = trace;
+  byId('trace').hidden = !trace;
+  byId('trace-empty').hidden = Boolean(trace);
+  if (!record) return;
+
+  const facts = byId('record-facts');
+  facts.replaceChildren(node('p', 'subtle wrap', '记录于 ' + localTime(record.at)), node('p', 'wrap', record.text || ''));
+  if (record.trashedAt) facts.append(node('p', 'subtle wrap', '移入回收站于 ' + localTime(record.trashedAt)));
+  addTags(facts, record.tags);
+  byId('detail-tabs').hidden = group === 'bin';
+  const human = readableDetail(detail.op, detail.output || '');
+  byId('detail-output').textContent = human || '从上方选择一项查看。';
+  const extra = byId('detail-extra');
+  if (byId('detail-raw').textContent !== detail.output) extra.open = false;
+  extra.hidden = !detail.output || human === detail.output;
+  byId('detail-raw').textContent = extra.hidden ? '' : detail.output;
+  byId('detail-output').parentElement.hidden = group === 'bin';
+  all('[data-detail]').forEach(tab => {
+    tab.dataset.library = '';
+    tab.hidden = group === 'expired' && (tab.dataset.detail === 'get' || tab.dataset.detail === 'source');
+    tab.setAttribute('aria-pressed', String(tab.dataset.detail === detail.op));
+  });
+
+  const destination = byId('record-actions');
+  const wasOpen = destination.querySelector('details')?.open;
+  destination.replaceChildren();
+  function action(label, op, className) {
+    const control = button(label, () => {
+      const current = selectedRecord();
+      if (!current) return;
+      if (options[op]) showDialog(op, current);
+      else recordAction(op, current.id);
+    }, className);
+    control.dataset.library = '';
+    return control;
+  }
+  const primary = node('div', 'action-grid');
+  if (group === 'bin') {
+    primary.append(action('恢复记忆', 'restore', 'primary'), action('撤回预览', 'redact', 'warning'));
+    destination.append(primary);
+    return;
+  }
+  if (group === 'expired') {
+    primary.append(action('续期', 'renew', 'primary'), action('设置到期', 'expire'), action('移入回收站', 'trash'), action('撤回预览', 'redact', 'warning'));
+    destination.append(primary);
+    return;
+  }
+  primary.append(action('补充', 'append'), action('更正', 'revise'), action('确认强化', 'confirm'), action('移入回收站', 'trash'));
+  const more = node('details');
+  more.open = wasOpen || false;
+  more.append(node('summary', '', '可见性与期限'));
+  const policies = node('div', 'action-grid');
+  policies.append(
+    action('禁提', 'mute'), action('解除禁提', 'unmute'),
+    action('置顶', 'pin'), action('取消置顶', 'unpin'),
+    action('设置到期', 'expire'), action('续期', 'renew'),
+    action('撤回预览', 'redact', 'warning')
+  );
+  more.append(policies);
+  destination.append(primary, more);
+}
+
+async function recordAction(op, target) {
+  await request(op, { target }, result => {
+    if (result.pending) return;
+    if (!selectedRecord()) selected = null;
+    else detail = { op: 'policy', output: result.output || receipts[op] };
+  });
+}
+
+function renderSettings() {
+  if (!settingsDraft) {
+    const provider = Object.hasOwn(providers, state?.provider) ? state.provider : 'openai';
+    byId('provider').value = provider;
+    byId('model').value = state?.model || providers[provider].model;
+  }
+  const usingCodex = byId('provider').value === 'codex';
+  const choice = providers[byId('provider').value];
+  byId('model-options').replaceChildren(...[choice.model, ...(choice.alternatives || [])].map(model => {
+    const option = node('option', '', model);
+    option.value = model;
+    return option;
+  }));
+  byId('key-field').hidden = usingCodex;
+  byId('codex-note').hidden = !usingCodex;
+  byId('vault-note').hidden = byId('provider').value !== 'openai';
+  byId('ready-dot').classList.toggle('ready', Boolean(state?.ready));
+  byId('ready-label').textContent = state ? (state.ready ? '已配置 · 调用时验证' : '当前配置未就绪') : '正在读取配置';
+  const service = Object.hasOwn(providers, state?.provider) ? providers[state.provider] : null;
+  byId('model-chip-label').textContent = service ? service.name + ' · ' + (state.model || service.model) : '设置模型';
+  byId('empty-settings').hidden = !state || Boolean(state.ready);
+  byId('empty-create').hidden = !state || Boolean(state.library);
+  byId('chat-empty-note').textContent = !state ? '正在读取本地记忆库。' : !state.library ? (state.ready ? '可以直接说「帮我新建一个叫日常的记忆库」，也可以点击下方按钮。' : '先建一个记忆库。启用对话前，请先配置模型。') : state.ready ? '可以追问一段经历，或提出对记忆的修改。' : '配置模型后，即可用自然语言查找和更新记忆。';
+}
+
+function showDialog(op, record) {
+  if (busy || pending || !state) return;
+  const currentLibrary = state.library;
+  const settings = op === 'destroy' ? {
+    title: '销毁记忆库', label: '输入完整库名以确认', submit: '销毁记忆库', kind: 'text',
+    note: '「' + currentLibrary + '」有 ' + state.records.length + ' 条当前记录、' + state.expired.length + ' 条过期记录和 ' + state.bin.length + ' 条回收站记录。输入库名后，请到终端完成最终确认。销毁无法撤销。'
+  } : options[op];
+  modalAction = { op, target: record?.id, number: record && recordLabel(record), library: currentLibrary, kind: settings.kind };
+  const input = byId('dialog-input');
+  const area = byId('dialog-text');
+  const hasArea = settings.kind === 'textarea';
+  byId('dialog-title').textContent = settings.title + (record ? ' ' + recordLabel(record) : '');
+  byId('dialog-note').textContent = settings.note || '';
+  byId('dialog-note').hidden = !settings.note;
+  byId('dialog-field').hidden = !settings.kind;
+  byId('dialog-label').textContent = settings.label || '';
+  byId('dialog-error').hidden = true;
+  byId('dialog-submit').textContent = settings.submit;
+  byId('dialog-submit').className = op === 'destroy' ? 'danger' : 'primary';
+  input.hidden = hasArea || !settings.kind;
+  input.disabled = input.hidden;
+  input.required = !input.hidden;
+  input.type = hasArea ? 'text' : settings.kind || 'text';
+  input.value = '';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  area.hidden = !hasArea;
+  area.disabled = area.hidden;
+  area.required = hasArea && op !== 'redact';
+  area.value = op === 'revise' ? record.text : '';
+  byId('action-dialog').showModal();
+  (hasArea ? area : settings.kind ? input : byId('dialog-close')).focus();
+}
+
+function modalError(message) {
+  byId('dialog-error').textContent = message;
+  byId('dialog-error').hidden = false;
+}
+
+byId('dialog-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!modalAction || busy) return;
+  const { op, target, number, library, kind } = modalAction;
+  const raw = kind === 'textarea' ? byId('dialog-text').value : byId('dialog-input').value;
+  let fields = target ? { target } : {};
+  if (op === 'destroy') {
+    if (raw !== library) {
+      modalError('库名必须与「' + library + '」完全一致。');
+      return;
+    }
+    fields = { library, confirm: raw };
+  } else if (op === 'create') {
+    if (!raw.trim()) {
+      modalError('请输入库名。');
+      return;
+    }
+    fields = { library: raw.trim() };
+  } else if (op === 'expire') {
+    const local = new Date(raw);
+    if (!Number.isFinite(local.getTime())) {
+      modalError('请选择有效的本地日期和时间。');
+      return;
+    }
+    fields.text = local.toISOString().replace(/\.\d{3}Z$/, 'Z');
+  } else if (kind === 'textarea') {
+    if (op !== 'redact' && !raw.trim()) {
+      modalError('请输入记忆内容。');
+      return;
+    }
+    fields.text = raw;
+  }
+
+  await request(op, fields, result => {
+    byId('action-dialog').close();
+    modalAction = null;
+    if (result.pending) return;
+    if (op === 'destroy') awaitingTerminal = true;
+    if (op === 'revise') {
+      const revised = result.records.find(item => recordLabel(item) === number);
+      selected = revised ? { id: revised.id, group: 'records' } : null;
+      detail = { op: 'get', output: result.output || '已更正。可查看来源、历史和策略。' };
+    } else if (op === 'expire' || op === 'confirm') {
+      if (!selectedRecord()) selected = null;
+      else detail = { op: 'policy', output: result.output || receipts[op] };
+    }
+  });
+});
+
+function addMessage(who, value, kind) {
+  if (typeof value !== 'string' || !value.trim()) return;
+  byId('chat-log').hidden = false;
+  byId('chat-empty').hidden = true;
+  const bubble = node('article', 'message ' + kind);
+  const stamp = new Date();
+  const time = node('time', '', stamp.toLocaleString('zh-CN', {hour12: false}));
+  time.dateTime = stamp.toISOString();
+  const header = node('strong', '', who + ' · ');
+  header.append(time);
+  bubble.append(header, node('div', 'message-body', value));
+  byId('chat-log').append(bubble);
+  const flow = byId('chat-flow');
+  flow.scrollTop = flow.scrollHeight;
+  return bubble;
+}
+
+byId('chat-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const input = byId('chat-text');
+  const value = input.value.trim();
+  if (!value || busy || pending || !state?.ready) return;
+  input.value = '';
+  const bubble = addMessage('你', value, 'user');
+  const model = providers[state.provider]?.name || '模型';
+  const ok = await request('chat', { text: value }, result => {
+    if (result.reply) addMessage(model, result.reply, 'assistant');
+  });
+  if (!ok) {
+    bubble.querySelector('strong').append(' · 发送失败');
+    if (!input.value) input.value = value;
+    updateControls();
+  }
+});
+byId('chat-text').addEventListener('input', updateControls);
+byId('chat-text').addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  if (!byId('chat-send').disabled) byId('chat-form').requestSubmit();
+});
+
+byId('search-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const text = byId('search-text').value.trim();
+  if (!text) return;
+  const op = byId('search-mode').value;
+  request(op, { text }, result => {
+    const output = typeof result.output === 'string' && result.output.trim() ? result.output : '没有匹配的记忆。';
+    searchResult = { op, output, labels: new Set(output.match(/#[0-9]+/g) || []) };
+    recordKind = 'records';
+    selected = null;
+  });
+});
+byId('clear-search').addEventListener('click', () => {
+  searchResult = null;
+  byId('search-text').value = '';
+  render();
+  byId('search-text').focus();
+});
+
+byId('settings-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (busy || pending) return;
+  const provider = byId('provider').value;
+  const model = byId('model').value.trim();
+  if (!model) {
+    updateFeedback('请输入模型名称。', true);
+    return;
+  }
+  const keyInput = byId('key');
+  const key = provider === 'codex' ? '' : keyInput.value.trim();
+  keyInput.value = '';
+  request('configure', { provider, model, key }, () => { settingsDraft = false; });
+});
+byId('provider').addEventListener('change', () => {
+  settingsDraft = true;
+  byId('key').value = '';
+  byId('model').value = providers[byId('provider').value].model;
+  renderSettings();
+});
+byId('model').addEventListener('input', () => { settingsDraft = true; });
+
+function settle(op) {
+  if (!pending) return;
+  const origin = pendingOp;
+  const context = pendingRecord;
+  request(op, { token: pending.token }, result => {
+    if (op==='approve' && result.action==='redact') resetLibrarySurface();
+    if (result.reply && origin === 'chat') addMessage(providers[state.provider]?.name || '模型', result.reply, 'assistant');
+    if (op !== 'approve' || result.pending || !context || context.id !== selected?.id || context.group !== selected.group) return;
+    const updated = state[context.group].find(item => recordLabel(item) === context.number);
+    selected = updated ? { id: updated.id, group: context.group } : null;
+    detail = { op: 'get', output: result.output || '变更已执行。' };
+  });
+}
+byId('approve-op').addEventListener('click', () => settle('approve'));
+byId('cancel-op').addEventListener('click', () => settle('cancel'));
+byId('new-library').addEventListener('click', () => showDialog('create'));
+byId('empty-create').addEventListener('click', () => showDialog('create'));
+byId('new-record').addEventListener('click', () => showDialog('add'));
+byId('destroy-library').addEventListener('click', () => showDialog('destroy'));
+byId('dialog-close').addEventListener('click', () => byId('action-dialog').close());
+byId('action-dialog').addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+byId('action-dialog').addEventListener('close', () => { modalAction = null; });
+
+all('[data-view]').forEach(control => control.addEventListener('click', () => changeView(control.dataset.view)));
+all('[data-detail]').forEach(control => control.addEventListener('click', () => readDetail(control.dataset.detail)));
+all('[data-kind]').forEach(control => control.addEventListener('click', () => {
+  recordKind = control.dataset.kind;
+  searchResult = null;
+  selected = null;
+  render();
+}));
+byId('reload').addEventListener('click', () => request('state', {}, () => {
+  if (awaitingTerminal) trace = '已刷新库状态';
+  awaitingTerminal = false;
+}));
+render();
+request('state');
+</script>
+</body>
+</html>
