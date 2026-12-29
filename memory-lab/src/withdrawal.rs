@@ -36,6 +36,18 @@ fn slices(text: &str, start: usize, raw: &str) -> Result<Vec<(usize, usize)>> {
     Ok(keep)
 }
 
+fn only_prose_separators(text: &str) -> bool {
+    let text = text.trim();
+    !text.is_empty()
+        && text.chars().all(|c| {
+            c.is_whitespace()
+                || matches!(
+                    c,
+                    '。' | '，' | '、' | '；' | '！' | '？' | '.' | ',' | ';' | '!' | '?'
+                )
+        })
+}
+
 impl Book {
     fn excerpt(&self, id: &str) -> (&str, usize) {
         self.provenance.by_event.get(id).map_or_else(
@@ -43,7 +55,7 @@ impl Book {
             |src| (src.text.as_str(), src.start),
         )
     }
-    /// The returned spec can be used with preview. Reject even overlapping duplicates.
+    /// Locate a unique phrase and include any orphaned boundary punctuation in its preview.
     pub fn locate(&self, key: &str, phrase: &str) -> Result<String> {
         let version = self.get(key)?.version;
         let (text, start) = self.excerpt(version);
@@ -54,8 +66,26 @@ impl Book {
         if text.rfind(phrase) != Some(pos) {
             return Err("多处匹配，请缩小范围".into());
         }
-        let a = start + pos;
-        Ok(format!("{version}@{a}..{}", a + phrase.len()))
+        let (mut a, mut b) = (pos, pos + phrase.len());
+        if !only_prose_separators(phrase) {
+            // Bind orphaned separators into the new preview's explicit range.
+            // Previously stored ranges must still replay with their original fragments and IDs.
+            if only_prose_separators(&text[..a]) {
+                a = 0;
+            }
+            let suffix = &text[b..];
+            if only_prose_separators(suffix) {
+                b = text.len();
+            } else if pos == 0
+                && !phrase.contains(['。', '！', '？'])
+                && let Some(next) = suffix.strip_prefix(['。', '！', '？'])
+                && next.trim_start().starts_with(char::is_alphanumeric)
+            {
+                // A single Chinese sentence ending between an initial sentence and more prose.
+                b = text.len() - next.len();
+            }
+        }
+        Ok(format!("{version}@{}..{}", start + a, start + b))
     }
 
     // A stable comparison of logical snapshots, not an authorization mechanism.
