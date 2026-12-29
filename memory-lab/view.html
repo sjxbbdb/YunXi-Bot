@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>分层记忆图回放</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #172a32;
+  background: #eff3ef;
+  --muted: #50646b;
+  --line: #d8e2df;
+  --paper: #fcfdfb;
+  --teal: #23665b;
+  --blue: #3b5d97;
+  --amber: #83501e;
+  --add: #22724f;
+  --remove: #a24337;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1440px; margin: auto; padding: clamp(14px, 3vw, 40px); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.65rem, 4vw, 2.8rem); letter-spacing: -.04em; line-height: 1.16; }
+h2 { font-size: 1.12rem; }
+h3 { font-size: .9rem; }
+button, select { font: inherit; color: inherit; }
+button, select, label:has(input) { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid #1c5fbd; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.masthead { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+#counts, .muted { color: var(--muted); font-size: .85rem; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 17px; min-width: 0; }
+.timeline { padding: 13px 16px; margin-bottom: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.step-controls { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 330px; }
+.step-controls button, select { border: 1px solid var(--line); border-radius: 8px; background: white; height: 38px; }
+.step-controls button { width: 40px; flex: 0 0 auto; }
+select { flex: 1; min-width: 0; padding: 0 7px; }
+#timestamp { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 330px); gap: 16px; align-items: start; }
+.graph-panel { overflow: hidden; }
+.panel-head { padding: 15px 16px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.legend { display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--line); padding: 10px 16px; }
+.sample { display: inline-block; width: 22px; margin-right: 5px; vertical-align: middle; border-top: 2px solid var(--teal); }
+.sample.association { border-color: #536583; border-top-style: dashed; }
+.sample.added { border-color: var(--add); }
+.sample.removed { border-color: var(--remove); border-top-style: dotted; }
+.sample.changed { border-color: #87531c; }
+.graph-scroll { overflow: auto; max-height: 72vh; }
+.canvas { position: relative; min-width: 100%; isolation: isolate; background: #f4f7f5; }
+.band { position: absolute; inset-inline: 0; background: var(--band); border-top: 1px solid var(--line); }
+.band-title { position: absolute; top: 10px; left: 12px; padding: 3px 7px; border-radius: 6px; background: var(--band); font-size: .79rem; font-weight: 700; color: var(--tone); z-index: 1; }
+.layer-3 { --band: #edf5ee; --tone: #23665b; --fill: #cde6d9; }
+.layer-2 { --band: #eef2f8; --tone: #3b5d97; --fill: #d9e4f9; }
+.layer-1 { --band: #f8f4ed; --tone: #83501e; --fill: #f2e1c6; }
+.wires { position: absolute; inset: 0; pointer-events: none; }
+.wire { fill: none; stroke: var(--teal); opacity: .55; stroke-linecap: round; }
+.wire.association { stroke: #536583; stroke-dasharray: 7 5; }
+.wire.faded { opacity: .19; }
+.wire.selected { opacity: .95; }
+.wire.added { stroke: var(--add); opacity: .9; }
+.wire.removed { stroke: var(--remove); stroke-dasharray: 2 5; opacity: .86; }
+.wire.changed { stroke: #87531c; opacity: .9; }
+.node { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; padding: 0; min-width: 32px; min-height: 32px; border: 0; border-radius: 50%; background: transparent; }
+.dot { width: var(--size); height: var(--size); display: block; border-radius: 50%; background: var(--fill); border: 2px solid var(--tone); }
+.node[aria-pressed="true"] .dot { background: var(--tone); box-shadow: 0 0 0 4px white, 0 0 0 6px var(--tone); }
+.node.removed .dot { opacity: .6; border-style: dotted; border-color: var(--remove); }
+.node-label { position: absolute; top: calc(100% + 7px); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: max-content; max-width: 108px; background: var(--band); color: #22343c; border-radius: 4px; padding: 2px 4px; font-size: .78rem; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.node[aria-pressed="true"] .node-label { color: var(--tone); box-shadow: inset 0 -2px var(--tone); }
+.category-count { position: absolute; top: -5px; right: -15px; border: 1px solid var(--tone); border-radius: 9px; padding: 1px 4px; background: var(--band); color: var(--tone); font-size: .66rem; white-space: nowrap; }
+.sidebar { display: grid; gap: 12px; min-width: 0; }
+.section { padding: 15px 16px; min-width: 0; }
+.section h2 { margin-bottom: 9px; }
+.section h3 { margin: 12px 0 5px; }
+#node-name, #query { overflow-wrap: anywhere; }
+#node-summary { margin-top: 8px; overflow-wrap: anywhere; }
+#node-categories { display: flex; flex-wrap: wrap; gap: 5px 8px; }
+#node-categories li { border: 0; padding: 0; }
+#node-categories button { border-radius: 6px; padding: 3px 7px; background: #edf5ee; color: var(--teal); font-size: .81rem; }
+#metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 0; }
+#metrics div { padding: 7px 9px; background: #eff4f1; border-radius: 7px; }
+dt { color: var(--muted); font-size: .75rem; }
+dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+ul { padding: 0; margin: 0; list-style: none; }
+li + li { border-top: 1px solid var(--line); }
+li { padding: 6px 0; overflow-wrap: anywhere; }
+li p { margin: 3px 0 0; }
+.source-text { white-space: pre-wrap; font-size: .86rem; }
+.link { border: 0; padding: 0; background: transparent; text-align: left; color: #235593; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.added-text { color: var(--add); }
+.removed-text { color: var(--remove); }
+summary { cursor:pointer; font-weight:650; color:var(--teal); padding-top:12px; font-size: .94rem; }
+#broader { margin-top:6px; border-top:1px solid var(--line); }
+#hits .source-text, #associates .source-text { margin-top: 7px; font-size: .95rem; }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .graph-scroll { max-height: 62vh; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <h1>分层记忆图回放</h1>
+    <p id="counts" aria-live="polite"></p>
+  </header>
+  <p id="status" role="status" hidden></p>
+  <div id="replay" hidden>
+    <nav class="timeline panel" aria-label="回放步骤">
+      <div class="step-controls">
+        <button id="prev" type="button" aria-label="上一步" title="上一步（←）">←</button>
+        <select id="steps" aria-label="选择回放步骤"></select>
+        <button id="next" type="button" aria-label="下一步" title="下一步（→）">→</button>
+      </div>
+      <p id="timestamp" class="muted"></p>
+    </nav>
+    <div class="layout">
+      <div class="sidebar">
+      <section class="panel graph-panel" aria-labelledby="graph-title">
+        <header class="panel-head">
+          <h2 id="graph-title">三层记忆图</h2>
+          <label class="muted"><input id="show-changes" type="checkbox" checked> 在图中标出关系变化</label>
+        </header>
+        <div class="graph-scroll" tabindex="0" aria-label="可滚动记忆图">
+          <div id="canvas" class="canvas"></div>
+        </div>
+        <div class="legend muted">
+          <span><i class="sample"></i>跨层来源</span>
+          <span><i class="sample association"></i>层内关联</span>
+          <span class="change-key" hidden><i class="sample added"></i>新增</span>
+          <span class="change-key" hidden><i class="sample removed"></i>消退</span>
+          <span class="change-key" hidden><i class="sample changed"></i>调权</span>
+          <span>点越大，提及越多 · 线越粗，权重越高</span>
+        </div>
+      </section>
+      <section class="panel section" aria-labelledby="search-title">
+        <h2 id="search-title">本步检索</h2>
+        <p id="query" class="muted"></p>
+        <h3>1 · 深查记忆正文</h3>
+        <ul id="hits"></ul>
+        <details id="broader">
+          <summary id="broad-title">2 · 展开相关经历</summary>
+          <ul id="associates"></ul>
+        </details>
+      </section>
+      </div>
+      <aside class="sidebar">
+        <section class="panel section" aria-labelledby="node-title">
+          <h2 id="node-title">节点详情</h2>
+          <p id="node-name"></p>
+          <p id="node-summary" class="source-text" hidden></p>
+          <div id="category-details" hidden>
+            <h3>所属类别</h3>
+            <ul id="node-categories"></ul>
+          </div>
+          <dl id="metrics"></dl>
+          <div id="node-extra" hidden>
+            <h3>关系</h3>
+            <ul id="relations"></ul>
+            <h3>源消息</h3>
+            <ul id="sources"></ul>
+          </div>
+        </section>
+        <section class="panel section" aria-labelledby="changes-title">
+          <h2 id="changes-title">本步关系变化</h2>
+          <ul id="changes"></ul>
+        </section>
+
+      </aside>
+    </div>
+  </div>
+</main>
+<script id="memory-frames" type="application/json">__MEMORY_FRAMES__</script>
+<script>
+"use strict";
+
+const element = id => document.getElementById(id);
+const layers = [[3, "记忆类别"], [2, "记忆概括"], [1, "详细记忆"]];
+const categoryOrder = ["事实记忆", "情景记忆", "工作记忆", "关系记忆", "偏好记忆", "习惯记忆", "技能记忆", "目标记忆"];
+const svgNamespace = "http://www.w3.org/2000/svg";
+const kindName = { source: "跨层来源", association: "层内关联" };
+const rowHeight = 166;
+const columnWidth = 210;
+const minimumPitch = 142;
+const empty = (list, message) => list.replaceChildren(make("li", message, "muted"));
+const precision = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 3 });
+const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
+
+let frames;
+let step = 0;
+let selected = null;
+let maxWeight = 0;
+let viewportWidth = 0;
+
+function make(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+
+function edgeKey(edge) {
+  const ends = [edge.from, edge.to];
+  if (edge.kind === "association") ends.sort();
+  return JSON.stringify([edge.kind, ...ends]);
+}
+
+function graphState() {
+  const frame = frames[step];
+  const previous = frames[step - 1];
+  const now = new Map(frame.edges.map(edge => [edgeKey(edge), edge]));
+  const before = new Map((previous?.edges ?? []).map(edge => [edgeKey(edge), edge]));
+  const changes = new Map();
+  if (previous) {
+    for (const [key, edge] of now) {
+      const earlier = before.get(key);
+      if (!earlier) changes.set(key, { edge, type: "added" });
+      else if (edge.weight !== earlier.weight) {
+        changes.set(key, { edge, type: "changed", previousWeight: earlier.weight });
+      }
+    }
+    for (const [key, edge] of before) {
+      if (!now.has(key)) changes.set(key, { edge, type: "removed" });
+    }
+  }
+  const allNodes = new Map((previous?.nodes ?? []).map(node => [node.id, node]));
+  const currentNodes = new Set();
+  for (const node of frame.nodes) {
+    allNodes.set(node.id, node);
+    currentNodes.add(node.id);
+  }
+  return { frame, changes, allNodes, currentNodes };
+}
+
+function edgePath(a, b, width) {
+  if (a.y === b.y) {
+    const sign = Math.sign(b.x - a.x) || 1;
+    const y = a.y - Math.min(65, 42 + Math.abs(a.x - b.x) / 12);
+    return `M ${a.x + sign * a.radius * .66} ${a.y - a.radius * .75}
+      C ${a.x + sign * 23} ${y} ${b.x - sign * 23} ${y}
+      ${b.x - sign * b.radius * .66} ${b.y - b.radius * .75}`;
+  }
+  const [upper, lower] = a.y < b.y ? [a, b] : [b, a];
+  const sign = Math.sign(lower.x - upper.x) || (upper.x > width / 2 ? -1 : 1);
+  const gutter = upper.x + sign * 64;
+  return `M ${upper.x + sign * upper.radius} ${upper.y}
+    C ${gutter} ${upper.y} ${gutter} ${upper.y + 33} ${gutter} ${upper.y + 61}
+    C ${gutter} ${lower.y - 54} ${lower.x} ${lower.y - 58} ${lower.x} ${lower.y - lower.radius}`;
+}
+
+function sourceParents(edges) {
+  const parents = new Map();
+  for (const edge of edges) {
+    if (edge.kind !== "source") continue;
+    if (!parents.has(edge.from)) parents.set(edge.from, []);
+    parents.get(edge.from).push(edge.to);
+  }
+  return parents;
+}
+
+function orderRows(visible, parents) {
+  const preceding = new Map();
+  return layers.map(([layer, label]) => {
+    const nodes = [...visible.values()].filter(node => node.layer === layer);
+    const ranks = new Map(nodes.map(node => {
+      const parentRanks = (parents.get(node.id) ?? []).map(id => preceding.get(id)).filter(rank => rank !== undefined);
+      const categoryRank = categoryOrder.indexOf(node.label);
+      const rank = layer === 3
+        ? (categoryRank === -1 ? Infinity : categoryRank)
+        : (parentRanks.length ? parentRanks.reduce((sum, value) => sum + value, 0) / parentRanks.length : Infinity);
+      return [node.id, rank];
+    }));
+    nodes.sort((a, b) => ranks.get(a.id) - ranks.get(b.id) || a.id.localeCompare(b.id));
+    nodes.forEach((node, index) => preceding.set(node.id, index));
+    return { layer, label, nodes };
+  });
+}
+
+function renderGraph(state) {
+  const { frame, changes, allNodes, currentNodes } = state;
+  const canvas = element("canvas");
+  const showChanges = element("show-changes").checked;
+  const visible = new Map(frame.nodes.map(node => [node.id, node]));
+  if (showChanges) {
+    for (const { edge, type } of changes.values()) {
+      if (type !== "removed") continue;
+      for (const id of [edge.from, edge.to]) {
+        if (!visible.has(id) && allNodes.has(id)) visible.set(id, allNodes.get(id));
+      }
+    }
+  }
+  const parents = sourceParents(frame.edges);
+  const rows = orderRows(visible, parents);
+  const columns = Math.max(3, ...rows.map(row => row.nodes.length));
+  viewportWidth = canvas.parentElement.clientWidth;
+  const margin = 42;
+  const pitch = Math.max(minimumPitch, Math.min(columnWidth, (viewportWidth - margin) / columns));
+  const width = Math.max(pitch * columns + margin, viewportWidth);
+  const offset = (width - pitch * columns + margin) / 2;
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${rowHeight * rows.length}px`;
+  canvas.replaceChildren();
+  const lines = document.createElementNS(svgNamespace, "svg");
+  lines.setAttribute("width", "100%");
+  lines.setAttribute("height", "100%");
+  lines.setAttribute("class", "wires");
+  lines.setAttribute("aria-hidden", "true");
+  const points = new Map();
+  rows.forEach(({ layer, label, nodes }, index) => {
+    const band = make("div", undefined, `band layer-${layer}`);
+    band.style.top = `${index * rowHeight}px`;
+    band.style.height = `${rowHeight}px`;
+    band.append(make("span", `${layer} 层 · ${label}`, "band-title"));
+    canvas.append(band);
+
+    nodes.forEach((node, column) => {
+      points.set(node.id, {
+        node,
+        x: offset + pitch * (((columns - nodes.length) / 2) + column + .5),
+        y: index * rowHeight + 83,
+        radius: Math.min(34, Math.max(14, node.radius))
+      });
+    });
+  });
+  const summaries = rows[1].nodes;
+  const detailSpans = new Map();
+  for (const detail of rows[2].nodes) {
+    const x = points.get(detail.id).x;
+    for (const id of parents.get(detail.id) ?? []) {
+      const span = detailSpans.get(id) ?? [x, x];
+      detailSpans.set(id, [Math.min(span[0], x), Math.max(span[1], x)]);
+    }
+  }
+  let left = minimumPitch / 2;
+  summaries.forEach((node, index) => {
+    const point = points.get(node.id);
+    const span = detailSpans.get(node.id);
+    const preferred = span ? (span[0] + span[1]) / 2 : point.x;
+    const right = width - minimumPitch / 2 - (summaries.length - index - 1) * minimumPitch;
+    point.x = Math.min(right, Math.max(left, preferred));
+    left = point.x + minimumPitch;
+  });
+  const edges = frame.edges.map(edge => ({
+    edge, type: showChanges ? changes.get(edgeKey(edge))?.type : undefined
+  }));
+  if (showChanges) edges.push(...[...changes.values()].filter(change => change.type === "removed"));
+  const edgePaths = [];
+  for (const { edge, type } of edges) {
+    const a = points.get(edge.from);
+    const b = points.get(edge.to);
+    if (!a || !b) continue;
+    const attached = selected === edge.from || selected === edge.to;
+    const path = document.createElementNS(svgNamespace, "path");
+    path.setAttribute("d", edgePath(a, b, width));
+    path.setAttribute("stroke-width", maxWeight ? 1.2 + 6 * Math.max(0, edge.weight) / maxWeight : 1.2);
+    path.setAttribute("class", ["wire", edge.kind, type, attached ? "selected" : "faded"].filter(Boolean).join(" "));
+    edgePaths.push({ path, priority: attached || type ? 1 : 0 });
+  }
+  edgePaths.sort((a, b) => a.priority - b.priority);
+  for (const { path } of edgePaths) lines.append(path);
+  canvas.append(lines);
+
+  for (const { node, x, y, radius } of points.values()) {
+    const removed = !currentNodes.has(node.id);
+    const button = make("button", undefined, `node layer-${node.layer}${removed ? " removed" : ""}`);
+    button.type = "button";
+    button.dataset.nodeId = node.id;
+    button.style.left = `${x}px`;
+    button.style.top = `${y}px`;
+    button.style.setProperty("--size", `${radius * 2}px`);
+    button.title = `${node.label} · 提及 ${node.mentions} 次${removed ? " · 上一步节点" : ""}`;
+    button.setAttribute("aria-pressed", String(node.id === selected));
+    button.append(make("span", undefined, "dot"), make("span", node.label, "node-label"));
+    const categories = node.layer === 2 ? (parents.get(node.id) ?? []).filter(id => visible.get(id)?.layer === 3) : [];
+    if (categories.length > 1) {
+      button.append(make("span", `${categories.length} 类`, "category-count"));
+      button.title += ` · ${categories.map(id => visible.get(id).label).join("、")}`;
+    }
+    button.addEventListener("click", () => selectNode(node.id, true));
+    canvas.append(button);
+  }
+  for (const item of document.querySelectorAll(".change-key")) item.hidden = !showChanges;
+}
+
+function selectNode(id, restoreFocus) {
+  selected = id;
+  const state = graphState();
+  renderGraph(state);
+  renderDetails(state);
+  if (restoreFocus) {
+    const button = [...element("canvas").querySelectorAll("button")].find(node => node.dataset.nodeId === id);
+    button?.focus({ preventScroll: true });
+  }
+}
+
+function linkToNode(id, label) {
+  const button = make("button", label, "link");
+  button.type = "button";
+  button.addEventListener("click", () => {
+    selectNode(id, true);
+    document.activeElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
+  return button;
+}
+
+function renderDetails({ frame, allNodes, currentNodes, changes }) {
+  const node = allNodes.get(selected);
+  element("node-name").textContent = node
+    ? `${node.label} · ${layers.find(([layer]) => layer === node.layer)?.[1] ?? node.layer}${currentNodes.has(node.id) ? "" : " · 上一步节点"}`
+    : "任选一个点查看详情";
+  const metrics = element("metrics");
+  metrics.replaceChildren();
+  element("node-extra").hidden = !node;
+  const summary = element("node-summary");
+  summary.textContent = node?.layer === 2 ? (node.summary ?? "") : "";
+  summary.hidden = !summary.textContent;
+  const categoryList = element("node-categories");
+  categoryList.replaceChildren();
+  if (node?.layer === 2) {
+    for (const id of sourceParents(frame.edges).get(node.id) ?? []) {
+      const category = allNodes.get(id);
+      if (category?.layer !== 3) continue;
+      const item = make("li");
+      item.append(linkToNode(id, category.label));
+      categoryList.append(item);
+    }
+  }
+  element("category-details").hidden = !categoryList.childElementCount;
+  if (!node) return;
+
+  for (const [label, value] of [
+    ["提及次数", node.mentions],
+    ["重要度", precision.format(node.importance)],
+    ["活跃度", precision.format(node.activity)],
+    ["细节展开度", percent.format(node.detail)]
+  ]) {
+    const metric = make("div");
+    metric.append(make("dt", label), make("dd", value));
+    metrics.append(metric);
+  }
+
+  const relationList = element("relations");
+  relationList.replaceChildren();
+  const attached = frame.edges.map(edge => ({ edge, type: changes.get(edgeKey(edge))?.type }));
+  if (element("show-changes").checked) {
+    attached.push(...[...changes.values()].filter(change => change.type === "removed"));
+  }
+  for (const { edge, type } of attached) {
+    if (edge.from !== selected && edge.to !== selected) continue;
+    const other = edge.from === selected ? edge.to : edge.from;
+    const item = make("li");
+    item.append(linkToNode(other, allNodes.get(other)?.label ?? other));
+    const status = { added: " · 新增", removed: " · 消退", changed: " · 权重变化" }[type] ?? "";
+    item.append(make("p", `${kindName[edge.kind]} · 权重 ${precision.format(edge.weight)}${status}`, "muted"));
+    if (edge.reason) item.append(make("p", type === "removed" ? `此前依据 · ${edge.reason}` : edge.reason, "muted"));
+    relationList.append(item);
+  }
+  if (!relationList.childElementCount) empty(relationList, "当前视图没有相连的关系");
+
+  const list = element("sources");
+  list.replaceChildren();
+  for (const source of node.sources.slice().reverse()) {
+    const item = make("li");
+    item.append(
+      make("p", [source.at, source.id].filter(Boolean).join(" · "), "muted"),
+      make("p", source.text, "source-text")
+    );
+    list.append(item);
+  }
+  if (!list.childElementCount) empty(list, "本步未记录源消息");
+}
+
+function renderStep(index) {
+  step = index;
+  const state = graphState();
+  const { frame, changes, allNodes, currentNodes } = state;
+  const firstHit = frame.hits[0]?.id;
+  const summary = sourceParents(frame.edges).get(firstHit)?.[0];
+  selected = (step === 0 && summary) || frame.nodes.find(n => n.layer === 3 && n.label === frame.query)?.id || firstHit || frame.nodes[0]?.id || null;
+  element("steps").value = String(step);
+  element("prev").disabled = step === 0;
+  element("next").disabled = step === frames.length - 1;
+  element("counts").textContent = [3, 2, 1].map((layer, i) => frame.nodes.filter(n => n.layer === layer).length + [" 类记忆", " 条概括", " 条详细记忆"][i]).join(" · ");
+  element("timestamp").textContent = frame.at.replace("T", " ").replace(/(\+|-)0(\d):00$/, " UTC$1$2");
+  renderGraph(state);
+  renderDetails(state);
+  const currentButton = element("canvas").querySelector('[aria-pressed="true"]');
+  const viewport = element("canvas").parentElement;
+  if (currentButton) viewport.scrollLeft = Math.max(0,currentButton.offsetLeft - viewport.clientWidth / 2);
+  const list = element("changes");
+  list.replaceChildren();
+  for (const { edge, type, previousWeight } of changes.values()) {
+    const item = make("li");
+    const heading = { added: "新增", changed: "调权", removed: "消退" }[type];
+    const labels = [edge.from, edge.to].map(id => allNodes.get(id)?.label ?? id);
+    const connector = edge.kind === "source" ? " → " : " ↔ ";
+    item.append(make("p", `${heading} · ${labels.join(connector)}`, `${type}-text`));
+    const weight = (type === "changed" ? `${precision.format(previousWeight)} → ` : "") + precision.format(edge.weight);
+    item.append(make("p", `${kindName[edge.kind]} · 权重 ${weight}`, "muted"));
+    if (edge.reason) item.append(make("p", edge.reason, "muted"));
+    list.append(item);
+  }
+  if (!list.childElementCount) empty(list, step === 0 ? "初始快照" : "与上一步相同");
+
+  element("query").textContent = frame.query || "本步未执行检索";
+  const hits = element("hits");
+  const associates = element("associates");
+  const broader = element("broader");
+  broader.open = false;
+  associates.replaceChildren();
+  hits.replaceChildren();
+  for (const hit of frame.hits) {
+    if (hit.phase === "归属") continue;
+    const item = make("li");
+    const node = allNodes.get(hit.id);
+    if (node && currentNodes.has(hit.id)) item.append(linkToNode(hit.id, node.label));
+    else item.append(make("span", node?.label ?? hit.id));
+    item.append(make("p", `得分 ${precision.format(hit.score)}${hit.reason ? ` · ${hit.reason}` : ""}`, "muted"));
+    item.append(make("p", hit.excerpt, "source-text"));
+    (hit.phase === "扩散" ? associates : hits).append(item);
+  }
+  broader.hidden = !associates.childElementCount;
+  element("broad-title").textContent = '2 · 展开相关经历（' + associates.childElementCount + '）';
+  element("search-title").parentElement.hidden = !frame.query;
+  if (frame.query && !hits.childElementCount) empty(hits, "无命中");
+}
+
+function move(offset) {
+  const index = step + offset;
+  if (index >= 0 && index < frames.length) renderStep(index);
+}
+
+function start() {
+  const status = element("status");
+  try {
+    frames = JSON.parse(element("memory-frames").textContent);
+    if (!Array.isArray(frames)) throw new TypeError();
+  } catch {
+    status.textContent = "无法读取回放数据";
+    status.hidden = false;
+    return;
+  }
+  if (!frames.length) {
+    status.textContent = "没有可回放的步骤";
+    status.hidden = false;
+    return;
+  }
+  const select = element("steps");
+  frames.forEach((frame, index) => {
+    const option = make("option", `${index + 1} / ${frames.length} · ${frame.title}`);
+    option.value = String(index);
+    select.append(option);
+    for (const edge of frame.edges) maxWeight = Math.max(maxWeight, edge.weight);
+  });
+  select.addEventListener("change", () => renderStep(Number(select.value)));
+  element("prev").addEventListener("click", () => move(-1));
+  element("next").addEventListener("click", () => move(1));
+  element("show-changes").addEventListener("change", event => {
+    const state = graphState();
+    if (!event.target.checked && !state.currentNodes.has(selected)) selected = state.frame.nodes[0]?.id ?? null;
+    renderGraph(state);
+    renderDetails(state);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        event.target.closest("select, input, .graph-scroll")) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+  element("replay").hidden = false;
+  renderStep(0);
+  const viewport = element("canvas").parentElement;
+  new ResizeObserver(() => {
+    if (viewport.clientWidth !== viewportWidth) renderGraph(graphState());
+  }).observe(viewport);
+}
+
+start();
+</script>
+</body>
+</html>

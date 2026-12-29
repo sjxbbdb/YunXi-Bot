@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>MemoryDesk</string>
+<key>CFBundleDisplayName</key><string>记忆工作台</string>
+<key>CFBundleName</key><string>记忆工作台</string>
+<key>CFBundleIdentifier</key><string>ai.yunxi.memorydesk</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.1</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAppleEventsUsageDescription</key><string>仅在你要求销毁整库时打开终端，由原有程序逐次核对库名。</string>
+</dict></plist>

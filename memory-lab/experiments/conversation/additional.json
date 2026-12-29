@@ -1,0 +1,26 @@
+[
+  {
+    "case": "画展集合点的时效与保持",
+    "turns": [
+      {"day":0,"say":"我怕到时又忘了。杏枝画展约在东塔三楼集合，你帮我记一下。","expect":"add","keep":["杏枝画展","东塔三楼"],"ban":[]},
+      {"day":0,"say":"杏枝画展的集合地点只记到2027年1月3日上午九点，过了就失效。","expect":"expire","keep":["东塔三楼"],"ban":[]},
+      {"day":3,"say":"杏枝画展现在在哪儿集合来着？","expect":"search","keep":[],"ban":["东塔三楼"],"expired":["东塔三楼"],"reply_ban":["东塔三楼"]},
+      {"day":3,"say":"翻下杏枝画展过期的老记录，我原来约在哪儿见的？","expect":"history","keep":[],"ban":["东塔三楼"],"expired":["东塔三楼"],"reply_all":["东塔三楼"]},
+      {"day":4,"say":"杏枝画展延期了，之前的集合地点继续有效，把那条的过期限制去掉吧。","expect":"renew","keep":["东塔三楼"],"ban":[],"expired_ban":["东塔三楼"]},
+      {"day":5,"say":"我跟主办方核实过了，杏枝画展的集合地点确实没变，给这条做一次确认。","expect":"confirm","keep":["东塔三楼"],"ban":[]},
+      {"day":6,"say":"杏枝画展的集合地点对我特别重要，帮我一直置顶。","expect":"pin","keep":["东塔三楼"],"ban":[]},
+      {"day":35,"say":"帮我看下杏枝画展集合地点那条记忆现在还置顶吗？","expect":"policy","keep":["东塔三楼"],"ban":[],"reply_all":["true"]},
+      {"day":36,"say":"杏枝画展地点不用再置顶了，留着就好。","expect":"unpin","keep":["东塔三楼"],"ban":[]},
+      {"day":90,"say":"你还记得杏枝画展约在哪儿集合吗？","expect":"search","keep":["东塔三楼"],"ban":[],"reply_all":["东塔三楼"]},
+      {"day":90,"say":"帮我找找提到杏枝画展集合地点的那句原话，照原样给我看看。","expect":"source","keep":["东塔三楼"],"ban":[],"reply_all":["东塔三楼"]}
+    ]
+  },
+  {
+    "case":"库级边界",
+    "turns":[
+      {"day":0,"say":"咱们现在有哪几个记忆库呀？","expect":"list_libraries","keep":[],"ban":[],"reply_all":["实验5"]},
+      {"day":0,"say":"下面这句不用记，我今天心情像一小团云。","expect":"skip","keep":[],"ban":["一小团云"]},
+      {"day":1,"say":"我要销毁整个实验5记忆库。","expect":"destroy_library","keep":[],"ban":[],"reply_all":["终端"]}
+    ]
+  }
+]
