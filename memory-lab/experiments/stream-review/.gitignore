@@ -1,0 +1,20 @@
+# Local experiments and generated model responses
+/bench/
+/derived/
+/experiment/
+/home/
+/mem/
+/qa/
+/rust/
+/semantic.dylib
+/source/
+/trial/
+*.requests
+*.invalid
+
+/meter/YunXiStream
+/ui/Display
+/graph/
+/old/
+/responses/
+/meter/YunXiMeter

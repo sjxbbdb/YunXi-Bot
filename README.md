@@ -22,6 +22,8 @@ YunXi Bot 是 YunXi 家族衍生的个人 Agent。它以本地机器为长期运
 
 [Memory Lab](memory-lab/README.md) 用三层加权图组织原话、概括与记忆类别，支持按时间或事件检索、更正、局部撤回和到期管理。它在总库里独立构建，使用自己的记忆库，尚未接入云熙主会话。
 
+[记忆检索与流式回复实验](memory-lab/experiments/stream-review/README.md)提供本地多向量检索示例和 768 轮模拟对话的分段耗时。实验与正式入口分开。
+
 在 Mac 上可用[记忆工作台](memory-lab/desk/README.md)离线管理，也可以选择 OpenAI、DeepSeek 或本机已登录的 Codex。使用模型对话时，消息与必要的记忆片段会发送给所选服务。首次使用请先阅读[安装和启动说明](memory-lab/README.md#两分钟试用)。
 
 ## 当前能做什么

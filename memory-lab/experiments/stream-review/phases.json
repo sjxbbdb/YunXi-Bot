@@ -1,0 +1,254 @@
+{
+  "all": {
+    "n": 768,
+    "first": {
+      "n": 768,
+      "mean": 2394.08,
+      "p50": 2494.5,
+      "p95": 3633.29
+    },
+    "complete": {
+      "n": 768,
+      "mean": 2898.79,
+      "p50": 2966.43,
+      "p95": 4232.28
+    },
+    "chars": {
+      "n": 768,
+      "mean": 42.11,
+      "p50": 39.0,
+      "p95": 75
+    },
+    "frames": {
+      "n": 768,
+      "mean": 36.75,
+      "p50": 34.0,
+      "p95": 66
+    },
+    "legs": {
+      "before_request_excluding_review": {
+        "n": 768,
+        "mean": 91.81,
+        "p50": 83.09,
+        "p95": 157.19
+      },
+      "review": {
+        "n": 768,
+        "mean": 1139.53,
+        "p50": 1286.15,
+        "p95": 2163.9
+      },
+      "request_to_delta": {
+        "n": 768,
+        "mean": 998.81,
+        "p50": 945.36,
+        "p95": 1479.93
+      },
+      "delta_to_text": {
+        "n": 768,
+        "mean": 147.89,
+        "p50": 144.85,
+        "p95": 318.53
+      },
+      "text_to_first_paint": {
+        "n": 768,
+        "mean": 16.05,
+        "p50": 14.92,
+        "p95": 25.26
+      },
+      "first_to_complete": {
+        "n": 768,
+        "mean": 504.71,
+        "p50": 457.29,
+        "p95": 1043.28
+      }
+    },
+    "before_model_done": 761,
+    "before_last_text": 768,
+    "first_under_1s": 30,
+    "first_under_2s": 172,
+    "first_under_3s": 639,
+    "lead_500ms": 334,
+    "lead_1000ms": 45,
+    "first_text_count": {
+      "n": 768,
+      "mean": 1.22,
+      "p50": 1.0,
+      "p95": 2
+    },
+    "observed_reuse": {
+      "False": 10,
+      "True": 1333,
+      "None": 14
+    },
+    "total_attempts": 1357
+  },
+  "simple": {
+    "n": 179,
+    "first": {
+      "n": 179,
+      "mean": 1236.3,
+      "p50": 1167.88,
+      "p95": 1822.38
+    },
+    "complete": {
+      "n": 179,
+      "mean": 1706.77,
+      "p50": 1657.48,
+      "p95": 2357.72
+    },
+    "chars": {
+      "n": 179,
+      "mean": 36.92,
+      "p50": 35,
+      "p95": 59
+    },
+    "frames": {
+      "n": 179,
+      "mean": 32.6,
+      "p50": 31,
+      "p95": 54
+    },
+    "legs": {
+      "before_request_excluding_review": {
+        "n": 179,
+        "mean": 72.86,
+        "p50": 69.22,
+        "p95": 113.09
+      },
+      "review": {
+        "n": 179,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0
+      },
+      "request_to_delta": {
+        "n": 179,
+        "mean": 992.24,
+        "p50": 916.23,
+        "p95": 1643.81
+      },
+      "delta_to_text": {
+        "n": 179,
+        "mean": 155.92,
+        "p50": 144.08,
+        "p95": 315.96
+      },
+      "text_to_first_paint": {
+        "n": 179,
+        "mean": 15.28,
+        "p50": 14.45,
+        "p95": 25.24
+      },
+      "first_to_complete": {
+        "n": 179,
+        "mean": 470.47,
+        "p50": 423.52,
+        "p95": 1036.3
+      }
+    },
+    "before_model_done": 177,
+    "before_last_text": 179,
+    "first_under_1s": 30,
+    "first_under_2s": 172,
+    "first_under_3s": 179,
+    "lead_500ms": 65,
+    "lead_1000ms": 9,
+    "first_text_count": {
+      "n": 179,
+      "mean": 1.16,
+      "p50": 1,
+      "p95": 2
+    },
+    "observed_reuse": {
+      "False": 1,
+      "True": 173,
+      "None": 5
+    },
+    "total_attempts": 179
+  },
+  "review": {
+    "n": 589,
+    "first": {
+      "n": 589,
+      "mean": 2745.93,
+      "p50": 2621.67,
+      "p95": 3706.07
+    },
+    "complete": {
+      "n": 589,
+      "mean": 3261.05,
+      "p50": 3118.8,
+      "p95": 4406.52
+    },
+    "chars": {
+      "n": 589,
+      "mean": 43.68,
+      "p50": 40,
+      "p95": 77
+    },
+    "frames": {
+      "n": 589,
+      "mean": 38.01,
+      "p50": 35,
+      "p95": 68
+    },
+    "legs": {
+      "before_request_excluding_review": {
+        "n": 589,
+        "mean": 97.57,
+        "p50": 86.52,
+        "p95": 164.76
+      },
+      "review": {
+        "n": 589,
+        "mean": 1485.83,
+        "p50": 1371.59,
+        "p95": 2324.83
+      },
+      "request_to_delta": {
+        "n": 589,
+        "mean": 1000.8,
+        "p50": 951.86,
+        "p95": 1460.93
+      },
+      "delta_to_text": {
+        "n": 589,
+        "mean": 145.45,
+        "p50": 144.97,
+        "p95": 320.51
+      },
+      "text_to_first_paint": {
+        "n": 589,
+        "mean": 16.28,
+        "p50": 15.24,
+        "p95": 25.3
+      },
+      "first_to_complete": {
+        "n": 589,
+        "mean": 515.12,
+        "p50": 469.86,
+        "p95": 1044.34
+      }
+    },
+    "before_model_done": 584,
+    "before_last_text": 589,
+    "first_under_1s": 0,
+    "first_under_2s": 0,
+    "first_under_3s": 460,
+    "lead_500ms": 269,
+    "lead_1000ms": 36,
+    "first_text_count": {
+      "n": 589,
+      "mean": 1.24,
+      "p50": 1,
+      "p95": 2
+    },
+    "observed_reuse": {
+      "True": 1160,
+      "False": 9,
+      "None": 9
+    },
+    "total_attempts": 1178
+  }
+}
