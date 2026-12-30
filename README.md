@@ -2,6 +2,8 @@
 
 # YunXi Bot
 
+[云熙总库](https://github.com/sjxbbdb/YunXi) · [全部子项目](https://github.com/sjxbbdb/YunXi#全部子项目) · [DSH 插件](https://github.com/sjxbbdb/YunXi/tree/main/repos/YunXi-Bot/native/dsh-yunxi) · [独立记忆系统](memory-lab/README.md)
+
 **陪伴型 · 通用 · 常驻 Agent 助理**
 
 让陪伴有连续性，让行动有分寸。
