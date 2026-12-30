@@ -10,10 +10,16 @@
 
 ## 两分钟试用
 
-从总库克隆后，先安装 Rust 1.88 或更新版本和 Xcode 命令行工具。在仓库根目录执行以下命令，首次下载锁定的 Rust 依赖。两份启动脚本后续都会使用本机缓存离线构建。
+先安装 Rust 1.88 或更新版本和 Xcode 命令行工具。记忆工作台会从独立子库单向同步到云熙总库。根据你克隆的仓库，从根目录进入对应位置。
+
+| 仓库 | 进入记忆工作台目录 |
+| --- | --- |
+| [云熙总库 YunXi](https://github.com/sjxbbdb/YunXi) | `cd repos/YunXi-Bot/memory-lab` |
+| [独立子库 YunXi-Bot](https://github.com/sjxbbdb/YunXi-Bot) | `cd memory-lab` |
+
+进入目录后执行以下命令。首次下载锁定的 Rust 依赖后，两份启动脚本都会使用本机缓存离线构建。
 
 ```sh
-cd memory-lab
 cargo fetch --locked
 ./启动记忆工作台.command
 ```
