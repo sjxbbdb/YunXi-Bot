@@ -1,0 +1,14 @@
+.build/
+target/
+__pycache__/
+*.pyc
+*.db*
+*.jsonl
+*.log
+*.dylib
+/bridge/panel-*/
+/runtime/work/data/
+/runtime/work/derived/
+/runtime/work/home/
+/runtime/work/mem/
+/runtime/work/rust/

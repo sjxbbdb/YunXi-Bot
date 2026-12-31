@@ -2,7 +2,7 @@
 
 # YunXi Bot
 
-[云熙总库](https://github.com/sjxbbdb/YunXi) · [全部子项目](https://github.com/sjxbbdb/YunXi#全部子项目) · [DSH 插件](https://github.com/sjxbbdb/YunXi/tree/main/repos/YunXi-Bot/native/dsh-yunxi) · [独立记忆系统](memory-lab/README.md) · [记忆检索与流式回复实验](memory-lab/experiments/stream-review/README.md)
+[云熙总库](https://github.com/sjxbbdb/YunXi) · [全部子项目](https://github.com/sjxbbdb/YunXi#全部子项目) · [DSH 插件](https://github.com/sjxbbdb/YunXi/tree/main/repos/YunXi-Bot/native/dsh-yunxi) · [整合版记忆系统](memory-unified/README.md) · [独立记忆系统](memory-lab/README.md) · [记忆检索与流式回复实验](memory-lab/experiments/stream-review/README.md)
 
 **陪伴型 · 通用 · 常驻 Agent 助理**
 
