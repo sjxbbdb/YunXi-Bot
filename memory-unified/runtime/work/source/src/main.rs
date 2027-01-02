@@ -23,6 +23,7 @@ memory-net 文件 [--at 带时区时间] [--if-revision 快照版本] 操作 参
     list | bin                                    列出有效记录或回收站
     snapshot                                      以单行 JSON 查看有效、回收站和已失效的记录
     activation-view                               以单行 JSON 查看当前摘要、联想权限和边权
+    draft-index                                   供本机后台建立草稿索引，不构图
     wake-view                                     仅实验库，本地只读的时间冷却候选
     turn-view --history                           明确检索原话，包含淡忘内容，继续排除禁提和失效来源
     event-view                                    显式检索的同事件有效版本编号，不含原文或禁提项
@@ -361,6 +362,7 @@ fn read_cached(
     match rest {
         ["snapshot"] => return desk::snapshot(b, at),
         ["activation-view"] => return desk::activation_view(b, at),
+        ["draft-index"] => return desk::draft_index(b, at),
         ["wake-view"] => return desk::wake_view(b, at),
         ["event-view"] => return desk::event_view(b, at),
         ["turn-view"] => return desk::turn_view(b, at, false),

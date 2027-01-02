@@ -1,5 +1,7 @@
 //! Access is decided on version IDs, before generating titles, edges or search passages.
-use crate::{Book, ChatSource, Phase, Result, SearchCache, Time, graph, proof, salience::Policy};
+use crate::{
+    Book, ChatSource, Phase, Record, Result, SearchCache, Time, graph, proof, salience::Policy,
+};
 use std::{
     borrow::Cow,
     collections::{BTreeMap, BTreeSet},
@@ -82,6 +84,32 @@ impl Book {
         self.rules.insert(target.to_owned(), rule);
         Ok(())
     }
+    /// Build the background draft index without generating graph edges or summaries.
+    /// Its authorization ends at the earliest possible time-driven policy change.
+    pub fn draft_index(&self, at: Time) -> Result<(Option<Time>, Vec<Record<'_>>)> {
+        self.check_time(at)?;
+        let allowed = self.allowed(at, true);
+        let default = Policy::default();
+        let controls = self
+            .policies
+            .values()
+            .filter_map(|policy| policy.next_control_change(at));
+        let cooling = self.current.iter().filter_map(|(root, id)| {
+            let fact = &self.facts[id];
+            self.policies
+                .get(root)
+                .unwrap_or(&default)
+                .next_cooling_change(fact.at, at, graph::importance(&fact.text))
+        });
+        let until = controls.chain(cooling).min();
+        let rows = self
+            .entries(false)
+            .into_iter()
+            .filter(|row| allowed.contains(row.version))
+            .collect();
+        Ok((until, rows))
+    }
+
     fn check_time(&self, at: Time) -> Result<()> {
         if self.latest.is_some_and(|t| t > at) {
             return Err("查看时刻早于最新记录，不能混用未来信息".into());

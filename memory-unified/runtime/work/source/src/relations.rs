@@ -107,6 +107,9 @@ struct IndexedText<'a> {
     last_compared: usize,
 }
 
+#[cfg(test)]
+thread_local! {static PAIRS: std::cell::Cell<usize> = const {std::cell::Cell::new(0)};}
+
 fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<Pair>) -> Events {
     let mut events = Events::new();
     let parent_map: BTreeMap<_, _> = parents
@@ -116,6 +119,8 @@ fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<P
         .collect();
     // Index candidates by layer and character pair, so different layers cannot leak evidence.
     let mut index = HashMap::<(u8, char, char), Vec<usize>>::new();
+    let mut anonymous = HashMap::<(u8, char, char), Vec<usize>>::new();
+    let mut seen_identifiers = HashSet::new();
     let mut features = Vec::<IndexedText<'_>>::new();
     for node in nodes.values().filter(|n| n.layer != 3) {
         let n = &node.id;
@@ -148,9 +153,26 @@ fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<P
             keys.sort_unstable();
             keys.dedup();
             let current_index = features.len();
+            // Features::similarity rejects unequal nonempty identifier sets.
+            // A new set therefore only needs the original unnumbered postings.
+            // Keep exact set identity even when many rows share a month/number.
+            // On repeats preserve the old candidate order and all comparisons.
+            let first = if current.identifiers.is_empty() {
+                false
+            } else {
+                let mut codes: Vec<_> = current.identifiers.iter().cloned().collect();
+                codes.sort_unstable();
+                seen_identifiers.insert((node.layer, codes))
+            };
             for key in keys {
                 let group = index.entry(key).or_default();
-                for &i in group.iter() {
+                let neutral = anonymous.entry(key).or_default();
+                let candidates = if first {
+                    neutral.as_slice()
+                } else {
+                    group.as_slice()
+                };
+                for &i in candidates {
                     // Postings are appended in node order. Earlier texts of this
                     // node are at the end and cannot contribute an association.
                     if i >= first_in_node {
@@ -161,6 +183,8 @@ fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<P
                         continue;
                     }
                     previous.last_compared = current_index;
+                    #[cfg(test)]
+                    PAIRS.set(PAIRS.get() + 1);
                     let affinity = current.similarity(&previous.features);
                     if affinity < 0.48 {
                         continue;
@@ -184,6 +208,9 @@ fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<P
                         .push((at.max(previous.at), signal));
                 }
                 group.push(current_index);
+                if current.identifiers.is_empty() {
+                    neutral.push(current_index);
+                }
             }
             features.push(IndexedText {
                 node,
@@ -307,6 +334,40 @@ pub(super) fn associations(
 mod tests {
     use super::*;
     use crate::timestamp;
+
+    #[test]
+    fn incompatible_ids_do_not_force_pairwise_work_and_neutral_records_still_match() {
+        let at = timestamp("2027-01-01T00:00:00Z").unwrap();
+        let mut book = Book::default();
+        let base = "海边灯塔与停靠在码头旁的旧船";
+        for i in 0..120 {
+            let key = format!("row_{i:04}");
+            let note = match i {
+                0 | 119 => base.to_string(),
+                118 => format!("{base} R-003 1月"),
+                _ => format!("{base} 1月 R-{i:03}"),
+            };
+            book.record(at, &key, &["add", "海岸", "巡检", &key, &note])
+                .unwrap();
+        }
+        let graph = book.graph(at).unwrap();
+        let nodes: BTreeMap<_, _> = graph
+            .nodes
+            .into_iter()
+            .filter(|(_, n)| n.layer == 1)
+            .collect();
+        let ids: BTreeMap<_, _> = nodes
+            .iter()
+            .map(|(k, n)| (n.label.clone(), k.clone()))
+            .collect();
+        PAIRS.set(0);
+        let events = auto_events(&book, &nodes, &BTreeSet::new());
+        let linked = |a: &str, b: &str| events.contains_key(&pair(&ids[a], &ids[b]));
+        assert!(linked("row_0000", "row_0003") && linked("row_0003", "row_0119"));
+        assert!(linked("row_0003", "row_0118"));
+        assert!(!linked("row_0003", "row_0004"));
+        assert!(PAIRS.get() < 500, "{} comparisons", PAIRS.get());
+    }
 
     #[test]
     fn automatic_evidence_keeps_legacy_bigram_gate_order_and_weights() {

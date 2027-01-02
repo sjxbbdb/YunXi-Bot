@@ -147,6 +147,27 @@ pub(super) fn wake_view(book: &Book, at: Time) -> Result<()> {
     ))
 }
 
+pub(super) fn draft_index(book: &Book, at: Time) -> Result<()> {
+    let (until, records) = book.draft_index(at)?;
+    let until = until.map_or_else(|| "null".into(), |at| quote(&at.to_rfc3339()));
+    let records = records
+        .into_iter()
+        .map(|r| {
+            format!(
+                r#"{{"id":{},"at":{},"text":{},"ambient":true}}"#,
+                quote(r.version),
+                quote(&r.at.to_rfc3339()),
+                quote(r.text)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    write_line(&format!(
+        r#"{{"revision":{},"until":{until},"records":[{records}]}}"#,
+        quote(&book.snapshot_revision()),
+    ))
+}
+
 pub(super) fn activation_view(book: &Book, at: Time) -> Result<()> {
     let mut rows = Vec::new();
     for record in book.activation_view(at)? {

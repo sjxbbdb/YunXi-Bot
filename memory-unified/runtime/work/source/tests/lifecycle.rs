@@ -168,3 +168,70 @@ fn an_identifier_on_a_title_boundary_cannot_become_another_identifier() {
     assert!(g.nodes["e-a"].label.contains("S-179"));
     assert_eq!(g.search("S-179", None)[0].id, "d-a");
 }
+
+#[test]
+fn draft_index_preserves_proof_closure_and_predicts_timed_scope_changes() {
+    let at = time();
+    let end = timestamp("2026-12-08T21:00:20+08:00").unwrap();
+    let mut book = Book::default();
+    book.record(at, "permitted", &["add", "小陶拿走蓝色雨伞"])
+        .unwrap();
+    book.record(at, "temporary", &["add", "小林保管银色保温杯"])
+        .unwrap();
+    book.record(at, "muted", &["add", "小陈更换木质屏风"])
+        .unwrap();
+    book.record(at, "conclusion", &["add", "展览器材已经准备齐全"])
+        .unwrap();
+    book.record(
+        at,
+        "proof",
+        &["derive", "conclusion", "permitted+temporary"],
+    )
+    .unwrap();
+    book.record(at, "until", &["expire", "temporary", &end.to_rfc3339()])
+        .unwrap();
+    book.record(at, "wait", &["mute", "muted", &end.to_rfc3339()])
+        .unwrap();
+    let (until, rows) = book.draft_index(at).unwrap();
+    assert_eq!(until, Some(end));
+    assert_eq!(
+        rows.iter().map(|r| r.version).collect::<Vec<_>>(),
+        ["permitted", "temporary", "conclusion"]
+    );
+    let (until, rows) = book.draft_index(end).unwrap();
+    assert!(until.is_some_and(|until| until > end));
+    assert_eq!(
+        rows.iter().map(|r| r.version).collect::<Vec<_>>(),
+        ["permitted", "muted"]
+    );
+    for now in [at, end] {
+        let expected = book
+            .wake_view(now)
+            .unwrap()
+            .into_iter()
+            .filter(|row| row.ambient)
+            .map(|row| row.id)
+            .collect::<std::collections::BTreeSet<_>>();
+        let found = book
+            .draft_index(now)
+            .unwrap()
+            .1
+            .into_iter()
+            .map(|r| r.version.to_string())
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(found, expected);
+    }
+}
+
+#[test]
+fn draft_index_conservatively_intercepts_cooling_without_a_ledger_change() {
+    let at = time();
+    let mut book = Book::default();
+    book.record(at, "candidate", &["add", "灰色杯子在左边"])
+        .unwrap();
+    let deadline = book.draft_index(at).unwrap().0.unwrap();
+    assert_eq!(book.draft_index(deadline).unwrap().1.len(), 1);
+    let after = deadline + chrono::Duration::microseconds(3);
+    assert!(book.draft_index(after).unwrap().1.is_empty());
+    assert_eq!(book.draft_index(after).unwrap().0, None);
+}

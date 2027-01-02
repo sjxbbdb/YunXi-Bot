@@ -83,6 +83,21 @@ impl Policy {
                 pinned: self.pinned,
             };
         }
+        let (last, days, half_life) = self.last_review(written, at, importance);
+        let age = (at - last).as_seconds_f64() / SECONDS_PER_DAY;
+        let retention = 2.0_f64.powf(-age / half_life);
+        Assessment {
+            days,
+            half_life,
+            retention,
+            eligible: !self.muted(at)
+                && !self.expired(at)
+                && (self.pinned || retention >= RETENTION_THRESHOLD),
+            pinned: self.pinned,
+        }
+    }
+
+    fn last_review(&self, written: Time, at: Time, importance: f64) -> (Time, usize, f64) {
         let mut last = written;
         let mut days = 1;
         for &confirmation in &self.confirmations {
@@ -98,17 +113,43 @@ impl Policy {
             last = local;
         }
         let half_life = (2.0 + 28.0 * importance) * (1.0 + (days as f64).log2()).min(4.0);
-        let age = (at - last).as_seconds_f64() / SECONDS_PER_DAY;
-        let retention = 2.0_f64.powf(-age / half_life);
-        Assessment {
-            days,
-            half_life,
-            retention,
-            eligible: !self.muted(at)
-                && !self.expired(at)
-                && (self.pinned || retention >= RETENTION_THRESHOLD),
-            pinned: self.pinned,
+        (last, days, half_life)
+    }
+
+    pub(crate) fn next_control_change(&self, at: Time) -> Option<Time> {
+        let unmute = match self.mute {
+            Mute::Until(until) => Some(until),
+            _ => None,
+        };
+        [self.expires_at, unmute]
+            .into_iter()
+            .flatten()
+            .filter(|t| *t > at)
+            .min()
+    }
+
+    pub(crate) fn next_cooling_change(
+        &self,
+        written: Time,
+        at: Time,
+        importance: f64,
+    ) -> Option<Time> {
+        if self.pinned || self.muted(at) || self.expired(at) {
+            return None;
         }
+        let (last, _, half_life) = self.last_review(written, at, importance);
+        let age = (at - last).as_seconds_f64() / SECONDS_PER_DAY;
+        if 2.0_f64.powf(-age / half_life) < RETENTION_THRESHOLD {
+            return None;
+        }
+        // Round toward an earlier rebuild, before the first instant disallowed by assess.
+        // A microsecond also covers floating-point rounding at the retention boundary.
+        let seconds = -RETENTION_THRESHOLD.log2() * half_life * SECONDS_PER_DAY;
+        let micros = (seconds * 1_000_000.0).floor() as i64 - 1;
+        Some(
+            last.checked_add_signed(Duration::microseconds(micros))
+                .map_or(at, |t| t.max(at)),
+        )
     }
 }
 
