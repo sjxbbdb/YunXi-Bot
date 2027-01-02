@@ -92,6 +92,22 @@ class EventSearchTests(unittest.TestCase):
             expected = sorted(range(size),key=lambda i:-sum((mask>>i)&1 for mask in masks))
             self.assertEqual(_leaders(masks,(size+7)//8),expected)
 
+    def test_source_month_stays_with_its_clause_when_events_have_both_months(self):
+        notes=[]
+        for i in range(18):
+            a,b=('08','10') if i==17 else ('10','08')
+            notes.extend((node(3*i,i,'十月红卡交给领队',source_date='2024-'+a+'-01'),
+                          node(3*i+1,i,'八月蓝卡交给老师',source_date='2024-'+b+'-01'),
+                          node(3*i+2,i,'集合地点在路口')))
+        for count in (1,4):
+            with QueryEngine(build(notes),count,Residency) as search:
+                result=search.find('八月我说过红卡，十月提过蓝卡。集合地点在哪儿？', vector(601))
+                self.assertIn('53',result.ids)
+                after_pause=search.find('八月我说过，红卡交给领队，十月提过，蓝卡交给老师。集合地点在哪儿？',vector(601))
+                self.assertIn('53',after_pause.ids)
+                self.assertFalse(search.find('八月我说过。红卡交给领队，蓝卡交给老师。集合地点在哪儿？',vector(601)).event_support)
+                self.assertFalse(search.find('八月红卡交给领队，十月蓝卡交给老师。集合地点在哪儿？',vector(601)).event_support)
+
     def test_tied_events_are_disambiguated_by_pairs_in_the_same_detail(self):
         notes=[]
         for i in range(10):

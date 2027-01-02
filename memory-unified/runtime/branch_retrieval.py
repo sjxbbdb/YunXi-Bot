@@ -56,6 +56,27 @@ def event_dates(text):
     return keys
 
 
+# A month attached to a speech act scopes its source. A second month in
+# the same sentence may still describe the event itself.
+_SPOKEN_MONTH = re.compile(
+    r'(?<!你)' + MONTH.pattern + r'份?(?=(?:的?时候|里)?(?:我|咱们?)?'
+    r'(?:还|曾经?|有|又|就)?(?:跟你|和你|给你|对你)?'
+    r'(?:提[到过及起]|说|聊|记[得下过的]|告诉|讲|发[过给]|留言))')
+
+
+def query_dates(text):
+    from tree3 import number
+    text = normalize_text(text)
+    source = set()
+    def spoken(match):
+        month = number(match[1])
+        if 1 <= month <= 12:
+            source.add(f'@m{month:02d}')
+        return ' '
+    rest = _SPOKEN_MONTH.sub(spoken,text)
+    return event_dates(rest) | source
+
+
 def _vector(raw):
     vals = VEC.unpack(raw)
     if not abs(math.fsum(x*x for x in vals)-1.) < .0002:
@@ -257,10 +278,21 @@ def _resolve_event(index,leaders,levels,text):
         return tied[0] if len(tied[0])>1 else ()
     from wake import NOISE
     parts = []
-    for clause in re.split('[，,。；;！？!?、]',text):
-        cues = [index.catalog[0,word] for word in sorted(terms(clause))
+    # Retain a speaking month across a pause, up to the next time cue
+    # or sentence boundary. This only breaks a tie, never filters a row.
+    scope = set()
+    for clause in re.split(r'([。;!?\n])|[,、:]',normalize_text(text)):
+        if not clause:
+            continue
+        if clause in '。;!?\n':
+            scope = set()
+            continue
+        dates = query_dates(clause)
+        if dates:
+            scope = {key for key in dates if key.startswith('@m')}
+        cues = [index.catalog[0,word] for word in sorted(terms(_SPOKEN_MONTH.sub(' ',clause)))
                 if (0,word) in index.catalog and not set(word).issubset(NOISE)]
-        for key in event_dates(clause):
+        for key in dates | scope:
             if (2,key) in index.catalog:
                 cues.append(index.catalog[2,key])
         if len(cues)>1:
@@ -326,7 +358,7 @@ class CandidateIndex:
                 days.add('#'+str(row['ordinal']))
             if row.get('source_date'):
                 # Keep source-day postings distinct from dates mentioned in a fact.
-                days.update(('@'+row['source_date'],'@'+row['source_date'][5:]))
+                days.update(('@'+row['source_date'],'@'+row['source_date'][5:],'@m'+row['source_date'][5:7]))
                 days.update((row['source_date'],row['source_date'][5:]))
             for day in days:
                 lists[2,day].append(i)
@@ -379,8 +411,8 @@ class CandidateIndex:
 
     def paths(self, text, *, extra=()):
         paths = [[],[],[]]
-        words = terms(text)
-        dates = event_dates(text).union(extra)
+        words = terms(_SPOKEN_MONTH.sub(' ',normalize_text(text)))
+        dates = query_dates(text).union(extra)
         for lane,tokens in enumerate((words,words,dates)):
             for term in sorted(tokens):
                 start,end,offset = self.catalog.get((lane,term),(0,0,-1))
