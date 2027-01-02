@@ -1,0 +1,495 @@
+diff --git a/live_activation.py b/live_activation.py
+index efa9dbb1f1a9a85a51a531b1b1bbdb65a59721ac..ec1b4922cb299dc9753e45be8a0d767e0edb8159 100644
+--- a/live_activation.py
++++ b/live_activation.py
+@@ -173,5 +173,5 @@ class WorkingGraph:
+
+     @contextmanager
+-    def prefetch(self, query, view, allowed, verify):
++    def prefetch(self, query, view, allowed, verify, request, revision):
+         """Native host opt-in. Preload only, never replace verification or ranking."""
+         if not self.branch_workers:
+@@ -185,7 +185,18 @@ class WorkingGraph:
+         permitted = snap.records
+         if self._search is None:
++            # Eligibility and provenance come from the same version as the
++            # existing scope. Only the search index sees these coordinates.
++            projected = self.memory.get_at(request,'branch-meta')
++            require(projected['revision']==revision, 'obsolete event coordinates')
++            meta = {item['id']:item for item in projected['records']}
++            require(len(meta)==len(projected['records']) and permitted.keys()<=meta.keys(),
++                    'missing or duplicate event coordinates')
++            def read(key):
++                item = meta[key]
++                return dict(permitted[key],ordinal=item['ordinal'],source_date=item['source_date'])
+             def vector(row):
+                 return VEC.pack(*pages.detail(row['id'])['full'])
+-            index = CandidateIndex(permitted.values(),vector,permitted.__getitem__,snap.check)
++            index = CandidateIndex((read(k) for k in permitted),vector,read,snap.check)
++            self.metrics['branch_coordinates'] = len(permitted)
+             self._search = QueryEngine(index,self.branch_workers,Residency)
+         search = self._search
+@@ -194,5 +205,5 @@ class WorkingGraph:
+             preheated = tuple(key for key in self.warmed if key in permitted)
+             search.seed(preheated)
+-            result = search.find(query,VEC.pack(*analyze(query)[1]))
++            result = search.find(query,VEC.pack(*analyze(query)[1]),as_of=request['at'])
+             verify()
+             for key in result.ids:
+diff --git a/router_tools.py b/router_tools.py
+index 3e46909a54b2727f7bb5ab1261fbe4f366c38f95..e8258a20ad090f6769f81338071bb3ff1be99d8f 100644
+--- a/router_tools.py
++++ b/router_tools.py
+@@ -107,5 +107,5 @@ class Query:
+         query = self.cue
+         nodes = self.work.prepare(self.request,self.rev,self.view,router=True)
+-        with self.work.prefetch(query,self.view,self.allowed,self.verify):
++        with self.work.prefetch(query,self.view,self.allowed,self.verify,self.request,self.rev):
+             _,items,_,links,pool,_,_ = rank_pool(query,recent,self.view,self.allowed,self.mode,
+                                           nodes=nodes,working=self.work,router=True)
+diff --git a/test_router_literal.py b/test_router_literal.py
+index 2e9f275d3a97a35ee122588301ddff1cac597ecb..372a8966b1b42e24be395676fd246cf11b04cc0f 100644
+--- a/test_router_literal.py
++++ b/test_router_literal.py
+@@ -143,4 +143,5 @@ class RouterLiteral(TestCase):
+         self.assertEqual(before,self.daily.mem.db().read_bytes())
+         self.assertEqual(work.metrics['branch_runs'],1)
++        self.assertEqual(work.metrics['branch_coordinates'],len(self.pool)+1)
+         self.assertGreater(work.metrics['branch_reads'],0)
+         self.assertLessEqual(work.metrics['branch_reads'],6)
+@@ -150,4 +151,24 @@ class RouterLiteral(TestCase):
+         self.assertIsNone(work._search)
+
++    def test_stale_coordinates_stop_prefetch_before_authoritative_ranking(self):
++        work = self.daily.mem.working
++        work.branch_workers = 1
++        real = self.daily.mem.get_at
++        self.frames = []
++        self.actions = [dict(op='query', mode='lookup', cue='')]
++        calls = []
++        def altered(r,*args):
++            data = real(r,*args)
++            if args==('branch-meta',):
++                calls.append(args)
++                data['revision']='expired'
++            return data
++        with patch.object(self.daily.mem,'get_at',side_effect=altered):
++            result = self.daily.handle(dict(session='owner', op='chat',text=self.question),router=True)
++        self.assertTrue(calls)
++        self.assertFalse(result.get('evidence'))
++        self.assertIsNone(work._search)
++        self.assertFalse(work.active)
++
+     def test_real_review_can_surface_exact_identifier_as_a_summary_then_load_it(self):
+         self.frames = []
+diff --git a/work/source/src/controls.rs b/work/source/src/controls.rs
+index f4c25af2ef2ed56030c180f864e65ee65bc17251..30481cf2c40941db7ce6ffabe8025aaafb6f45b6 100644
+--- a/work/source/src/controls.rs
++++ b/work/source/src/controls.rs
+@@ -43,4 +43,11 @@ pub struct WakeRecord {
+ }
+
++#[derive(Debug)]
++pub struct BranchMeta {
++    pub id: String,
++    pub ordinal: Option<u64>,
++    pub source_date: Option<chrono::NaiveDate>,
++}
++
+ #[derive(Debug)]
+ pub struct ActivationRecord {
+@@ -422,4 +429,42 @@ impl Book {
+     }
+
++    /// Project only metadata for versions currently eligible in the wake view.
++    pub fn branch_meta(&self, at: Time) -> Result<Vec<BranchMeta>> {
++        let (eligible, warm) = self.wake_membership(at)?;
++        warm.into_iter()
++            .filter(|id| eligible.contains(id))
++            .map(|id| {
++                // Automatic grouping, supplements and revisions may reuse
++                // labels from other rows. Only the original explicit input
++                // belongs to this exact version.
++                let ordinal = self.lines[self.seq(&id)]
++                    .0
++                    .split_once('\t')
++                    .and_then(|(_, line)| {
++                        let mut fields = line.split('\t');
++                        if fields.next()? != id || fields.next()? != "add" {
++                            return None;
++                        }
++                        let summary = fields.nth(1)?;
++                        fields.next()?;
++                        fields.next()?;
++                        crate::ordinals::ordinal(summary)
++                    });
++                let source_date = self
++                    .current_user_source(&id)?
++                    .map(|source| source.at.date_naive());
++                Ok(BranchMeta {
++                    id,
++                    ordinal,
++                    source_date,
++                })
++            })
++            .collect()
++    }
++
++    fn current_user_source(&self, id: &str) -> Result<Option<&ChatSource>> {
++        Ok(self.source(id)?.filter(|source| source.role == "user"))
++    }
++
+     /// Project exact current user excerpts that are eligible for ambient recall.
+     pub fn turn_view(&self, at: Time, history: bool) -> Result<Vec<(&str, &ChatSource)>> {
+@@ -428,5 +473,5 @@ impl Book {
+         let mut turns = Vec::new();
+         for id in self.current.values().filter(|id| allowed.contains(*id)) {
+-            if let Some(source) = self.source(id)?.filter(|source| source.role == "user") {
++            if let Some(source) = self.current_user_source(id)? {
+                 turns.push((id.as_str(), source));
+             }
+diff --git a/work/source/src/desk.rs b/work/source/src/desk.rs
+index 31aeed9fcecdb4ca562badfbbf42d87d48567d7a..81dbcc578364d233fe0982729940a3e731b45ae4 100644
+--- a/work/source/src/desk.rs
++++ b/work/source/src/desk.rs
+@@ -116,4 +116,29 @@ pub(super) fn turn_view(book: &Book, at: Time, history: bool) -> Result<()> {
+ }
+
++pub(super) fn branch_meta(book: &Book, at: Time) -> Result<()> {
++    let rows = book
++        .branch_meta(at)?
++        .into_iter()
++        .map(|row| {
++            let ordinal = row
++                .ordinal
++                .map_or_else(|| "null".into(), |value| value.to_string());
++            let source_date = row.source_date.map_or_else(
++                || "null".into(),
++                |date| quote(&date.format("%Y-%m-%d").to_string()),
++            );
++            format!(
++                r#"{{"id":{},"ordinal":{ordinal},"source_date":{source_date}}}"#,
++                quote(&row.id),
++            )
++        })
++        .collect::<Vec<_>>()
++        .join(",");
++    write_line(&format!(
++        r#"{{"revision":{},"records":[{rows}]}}"#,
++        quote(&book.snapshot_revision()),
++    ))
++}
++
+ pub(super) fn wake_view(book: &Book, at: Time) -> Result<()> {
+     let mut rows = Vec::new();
+diff --git a/work/source/src/lib.rs b/work/source/src/lib.rs
+index d1f50eeeafcd76c757c455213524cad102d1a21d..bdf0f6d0a56f2250e6cc0dabff6aabc3ffe993dc 100644
+--- a/work/source/src/lib.rs
++++ b/work/source/src/lib.rs
+@@ -5,4 +5,5 @@ mod graph;
+ mod language;
+ mod native;
++mod ordinals;
+ mod proof;
+ mod provenance;
+@@ -31,5 +32,5 @@ pub use storage::{
+ pub use tagging::{Origin, Tag};
+
+-pub use controls::{ActivationRecord, Decision, Suggestion, WakeRecord};
++pub use controls::{ActivationRecord, BranchMeta, Decision, Suggestion, WakeRecord};
+ pub use withdrawal::Plan;
+ pub fn requires_v5(op: &str) -> bool {
+diff --git a/work/source/src/main.rs b/work/source/src/main.rs
+index b6e49ea509496171135e5bc57305fa5eaced9d24..43f3791b2a053f7e4ccdcd4f0533fc2502718539 100644
+--- a/work/source/src/main.rs
++++ b/work/source/src/main.rs
+@@ -28,4 +28,5 @@ memory-net 文件 [--at 带时区时间] [--if-revision 快照版本] 操作 参
+     activation-view                               以单行 JSON 查看当前摘要、联想权限和边权
+     wake-view                                     仅实验库，本地只读的时间冷却候选
++    branch-meta                                   只读查看当前可主动提及记录的场次和用户原话日期
+     draft-index                                   供本机后台建立草稿索引，不构图
+     wake-scope                                    核对召回版本和当前联想权限，不返回正文或图边
+@@ -376,4 +377,5 @@ fn read_cached(
+         ["activation-view"] => return desk::activation_view(b, at),
+         ["wake-view"] => return desk::wake_view(b, at),
++        ["branch-meta"] => return desk::branch_meta(b, at),
+         ["draft-index"] => return desk::draft_index(b, at),
+         ["wake-scope"] => return desk::wake_scope(b, at),
+diff --git a/work/source/src/ordinals.rs b/work/source/src/ordinals.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..37ba74823e770dfbd7d4c93d80dc9aa0f6e62a3c
+--- /dev/null
++++ b/work/source/src/ordinals.rs
+@@ -0,0 +1,161 @@
++//! Extract only explicit event ordinals from an independently written summary.
++
++pub(super) fn ordinal(summary: &str) -> Option<u64> {
++    let mut candidates = summary.split('第').skip(1).filter_map(|tail| {
++        let tail = tail.trim_start();
++        let end = tail.find(|c| {
++            arabic_digit(c).is_none() && chinese_digit(c).is_none() && unit(c).is_none()
++        })?;
++        let (number, rest) = tail.split_at(end);
++        (!number.is_empty()
++            && rest
++                .trim_start()
++                .starts_with(['次', '轮', '场', '期', '届', '回']))
++        .then_some(number)
++    });
++    let number = candidates.next()?;
++    if candidates.next().is_some() {
++        return None;
++    }
++    let value = if number.chars().all(|c| arabic_digit(c).is_some()) {
++        digits(number, arabic_digit)?
++    } else if number.chars().all(|c| chinese_digit(c).is_some()) {
++        digits(number, chinese_digit)?
++    } else {
++        chinese_number(number, 100_000_000)?
++    };
++    (value > 0).then_some(value)
++}
++
++fn digits(number: &str, digit: fn(char) -> Option<u64>) -> Option<u64> {
++    number.chars().try_fold(0u64, |value, c| {
++        value.checked_mul(10)?.checked_add(digit(c)?)
++    })
++}
++
++fn arabic_digit(c: char) -> Option<u64> {
++    match c {
++        '0'..='9' => Some(u64::from(c as u32 - '0' as u32)),
++        '０'..='９' => Some(u64::from(c as u32 - '０' as u32)),
++        _ => None,
++    }
++}
++
++fn chinese_digit(c: char) -> Option<u64> {
++    match c {
++        '零' | '〇' => Some(0),
++        '一' => Some(1),
++        '二' | '两' | '兩' => Some(2),
++        '三' => Some(3),
++        '四' => Some(4),
++        '五' => Some(5),
++        '六' => Some(6),
++        '七' => Some(7),
++        '八' => Some(8),
++        '九' => Some(9),
++        _ => None,
++    }
++}
++
++fn unit(c: char) -> Option<u64> {
++    match c {
++        '十' => Some(10),
++        '百' => Some(100),
++        '千' => Some(1_000),
++        '万' | '萬' => Some(10_000),
++        '亿' | '億' => Some(100_000_000),
++        _ => None,
++    }
++}
++
++fn chinese_number(number: &str, largest: u64) -> Option<u64> {
++    for (markers, scale) in [(['亿', '億'], 100_000_000), (['万', '萬'], 10_000)] {
++        let Some((high, low)) = number.split_once(markers) else {
++            continue;
++        };
++        if scale > largest {
++            return None;
++        }
++        let high = chinese_number(high, scale / 10)?;
++        let low = if low.is_empty() {
++            0
++        } else {
++            let remainder = low.strip_prefix(['零', '〇']);
++            let value = chinese_number(remainder.unwrap_or(low), scale / 10)?;
++            if remainder.is_some() != (value < scale / 10) {
++                return None;
++            }
++            value
++        };
++        return Some(high * scale + low);
++    }
++
++    let mut value = 0;
++    let mut previous = 10_000;
++    let mut digit = None;
++    let mut skipped = false;
++    for c in number.chars() {
++        if let Some(n) = chinese_digit(c) {
++            if digit.is_some() || (n == 0 && (skipped || value == 0)) {
++                return None;
++            }
++            if n == 0 {
++                skipped = true;
++            } else {
++                digit = Some(n);
++            }
++            continue;
++        }
++        let position = unit(c)?;
++        if position > largest
++            || position >= previous
++            || (value != 0 && skipped != (position * 10 < previous))
++        {
++            return None;
++        }
++        let factor = digit
++            .take()
++            .or_else(|| (value == 0 && position == 10).then_some(1))?;
++        value += factor * position;
++        previous = position;
++        skipped = false;
++    }
++    if digit.is_some() && value != 0 && skipped != (10 < previous) {
++        return None;
++    }
++    if skipped && digit.is_none() {
++        return None;
++    }
++    let value = value + digit.unwrap_or(0);
++    (value > 0).then_some(value)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::ordinal;
++
++    #[test]
++    fn accepts_explicit_numbers_and_rejects_ambiguous_forms() {
++        for (label, expected) in [
++            ("观鸟·第000013次", Some(13)),
++            ("第三场", Some(3)),
++            ("第十五期", Some(15)),
++            ("第二〇二四届", Some(2024)),
++            ("第二千三百零五轮", Some(2305)),
++            ("第一万零二回", Some(10002)),
++            ("第一亿两千万次", Some(120000000)),
++            ("第１２次", Some(12)),
++            ("第一百二次", None),
++            ("第一万零零二次", None),
++            ("第二十十次", None),
++            ("第2.5次", None),
++            ("第2场和第二场", None),
++            ("第0场和第二场", None),
++            ("第4章", None),
++            ("编号004", None),
++            ("第18446744073709551616次", None),
++        ] {
++            assert_eq!(ordinal(label), expected, "{label}");
++        }
++    }
++}
+diff --git a/work/source/tests/desk.rs b/work/source/tests/desk.rs
+index e3f29fe0be058fdd3171cdec7d9bb8b38287ca26..ed960ba2a66c81402f348b3dbea5a017f1b785f2 100644
+--- a/work/source/tests/desk.rs
++++ b/work/source/tests/desk.rs
+@@ -679,4 +679,106 @@ fn turn_view_retains_only_approved_bytes_and_refuses_invalid_reads() {
+ }
+
++#[test]
++fn branch_meta_projects_only_current_authorized_ordinals_and_user_dates() {
++    let f = Trial::new();
++    let with_source = |id, role, date, summary| {
++        let result = f.input(
++            &[
++                "--at",
++                AT,
++                "--source",
++                "private_session",
++                id,
++                role,
++                date,
++                "add",
++                id,
++                "观鸟",
++                summary,
++                "细节",
++                "海边活动记录",
++            ],
++            "不可返回的发言正文",
++        );
++        assert!(result.status.success(), "{result:?}");
++    };
++    with_source(
++        "arabic",
++        "user",
++        "2026-01-02T23:45:00-05:00",
++        "观鸟·第000013次",
++    );
++    with_source("chinese", "assistant", AT, "观鸟·第一百零二轮");
++    with_source("withdrawn", "user", AT, "撤回·第33回");
++    with_source("old_revision", "user", AT, "将更正·第30届");
++    f.run(
++        AT,
++        &["revise", "corrected", "old_revision", "无原话来源的新版本"],
++    );
++    f.run(AT, &["add", "auto", "海边活动记录"]);
++    f.run(
++        AT,
++        &["add", "fullwidth", "观鸟", "第００８届", "细节", "记录"],
++    );
++    f.run(
++        AT,
++        &["add", "ambiguous", "观鸟", "第2场和第三期", "细节", "记录"],
++    );
++    f.run(AT, &["add", "zero", "观鸟", "第0000次", "细节", "记录"]);
++    f.run(
++        AT,
++        &["add", "chapter", "观鸟", "第15章", "第66回", "第22次"],
++    );
++    f.run(AT, &["add", "r_100", "无明确场次"]);
++    f.run(
++        AT,
++        &["append", "append", "withdrawn", "补记本身没有原始概括"],
++    );
++    f.run(AT, &["add", "muted", "观鸟", "第7场", "细节", "记录"]);
++    f.run(AT, &["add", "expired", "观鸟", "第9期", "细节", "记录"]);
++    f.run(AT, &["add", "trashed", "观鸟", "第32回", "细节", "记录"]);
++    f.run(AT, &["add", "depends", "观鸟", "第31期", "细节", "记录"]);
++    f.run(AT, &["derive", "proof", "depends", "muted"]);
++    f.run(AT, &["mute", "m", "muted"]);
++    f.run(AT, &["expire", "e", "expired", EXPIRES]);
++    f.run(AT, &["trash", "t", "trashed"]);
++    let plan = f.run(AT, &["plan", "withdrawn"]);
++    let token = plan.lines().next().unwrap().strip_prefix("token ").unwrap();
++    f.run(AT, &["redact", "cut", token, "--confirm", "withdrawn"]);
++
++    let ledger = fs::read(&f.file).unwrap();
++    let snapshot = f.run(EXPIRES, &["snapshot"]);
++    let (_, revision) = sections(&snapshot);
++    assert_eq!(
++        f.run(EXPIRES, &["branch-meta"]),
++        format!(
++            concat!(
++                r#"{{"revision":"{}","records":["#,
++                r#"{{"id":"ambiguous","ordinal":null,"source_date":null}},"#,
++                r#"{{"id":"append","ordinal":null,"source_date":null}},"#,
++                r#"{{"id":"arabic","ordinal":13,"source_date":"2026-01-02"}},"#,
++                r#"{{"id":"auto","ordinal":null,"source_date":null}},"#,
++                r#"{{"id":"chapter","ordinal":null,"source_date":null}},"#,
++                r#"{{"id":"chinese","ordinal":102,"source_date":null}},"#,
++                r#"{{"id":"corrected","ordinal":null,"source_date":null}},"#,
++                r#"{{"id":"fullwidth","ordinal":8,"source_date":null}},"#,
++                r#"{{"id":"r_100","ordinal":null,"source_date":null}},"#,
++                r#"{{"id":"zero","ordinal":null,"source_date":null}}]}}"#,
++                "\n",
++            ),
++            revision,
++        ),
++    );
++    assert!(
++        f.run("2026-08-04T12:30:00+08:00", &["branch-meta"])
++            .contains(r#""records":[]"#)
++    );
++    assert_rejected(
++        f.output(&["--at", "2026-01-03T20:59:59+08:00", "branch-meta"]),
++        "查看时刻早于最新记录",
++    );
++    assert_eq!(ledger, fs::read(&f.file).unwrap());
++}
++
+ #[test]
+ fn event_view_joins_sibling_evidence_without_emitting_muted_roots_or_retired_text() {

@@ -77,6 +77,13 @@ def project(root, n, native):
     if turns['revision']!=view['revision']:
         raise ValueError('source revision changed')
     dates = {row['id']:row['at'][:10] for row in turns['records'] if row['role']=='user'}
+    metadata = json.loads(subprocess.check_output(
+        [native/'rust/release/memory-net',book.resolve(),'--at',CLOCK,'branch-meta'],timeout=180))
+    if metadata['revision']!=view['revision']:
+        raise ValueError('stale branch metadata')
+    meta = {row['id']:row for row in metadata['records']}
+    if len(meta)!=len(metadata['records']) or set(meta)!={row['id'] for row in rows}:
+        raise ValueError('different branch scope')
     if len(rows)!=n-2 or len({r['id'] for r in rows})!=len(rows):
         raise ValueError('unexpected projection')
     for row in rows:
@@ -84,7 +91,9 @@ def project(root, n, native):
         if (not 2<=i<n or row['text']!=(fixture.REVISED if i==2 else fixture.record(i)[2])
                 or not row['ambient']):
             raise ValueError('unverified synthetic row')
-        row['source_date'] = dates[row['id']]
+        row.update(meta[row['id']])
+        if row['source_date'] != dates[row['id']]:
+            raise ValueError('wrong source date')
         if row['source_date']!=fixture.times(BASE,i)[1][:10]:
             raise ValueError('unexpected source date')
     return rows,expected.hexdigest()
@@ -127,7 +136,7 @@ def benchmark(engine, item, vector, pages):
     t = perf_counter_ns()
     raw = None if PRIVATE.search(question) else vector(question)
     encode_ms = elapsed(t)
-    result = engine.find(question,raw)
+    result = engine.find(question,raw,as_of=CLOCK)
     actual_ms = elapsed(t)
     loaded = pages.total-before
     t = perf_counter_ns()
@@ -140,7 +149,7 @@ def benchmark(engine, item, vector, pages):
                   for a,b in itertools.combinations(result.traces,2))
     return dict(name=item['name'],ids=result.ids,reads=result.reads,bytes_read=loaded,
                 candidates=result.candidates,overlap=overlap,workers=len(set(t[0] for t in result.traces)),
-                gains=len(result.gain),preview_ms=preview_ms,query_ms=actual_ms,encode_ms=encode_ms,
+                event_support=result.event_support,gains=len(result.gain),preview_ms=preview_ms,query_ms=actual_ms,encode_ms=encode_ms,
                 unload_ms=unload_ms)
 
 
@@ -152,6 +161,7 @@ def stats(rows):
 
 
 def replay(folder, native, n, matrix, fresh, repeats, out):
+    fresh = [r for r in fresh if r.get("min_size",1000)<=n]
     from importlib.util import module_from_spec, spec_from_file_location
     spec = spec_from_file_location("replay_native",native/"native_nl.py")
     module = module_from_spec(spec)
