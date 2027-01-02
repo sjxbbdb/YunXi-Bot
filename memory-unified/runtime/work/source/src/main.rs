@@ -25,6 +25,7 @@ memory-net 文件 [--at 带时区时间] [--if-revision 快照版本] 操作 参
     activation-view                               以单行 JSON 查看当前摘要、联想权限和边权
     draft-index                                   供本机后台建立草稿索引，不构图
     wake-view                                     仅实验库，本地只读的时间冷却候选
+    branch-meta                                   只读查看当前可主动提及记录的场次和用户原话日期
     turn-view --history                           明确检索原话，包含淡忘内容，继续排除禁提和失效来源
     event-view                                    显式检索的同事件有效版本编号，不含原文或禁提项
     turn-view                                     按发言时间查看当前可主动提及的用户原话 JSON
@@ -364,6 +365,7 @@ fn read_cached(
         ["activation-view"] => return desk::activation_view(b, at),
         ["draft-index"] => return desk::draft_index(b, at),
         ["wake-view"] => return desk::wake_view(b, at),
+        ["branch-meta"] => return desk::branch_meta(b, at),
         ["event-view"] => return desk::event_view(b, at),
         ["turn-view"] => return desk::turn_view(b, at, false),
         ["turn-view", "--history"] => return desk::turn_view(b, at, true),

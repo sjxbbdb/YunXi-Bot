@@ -115,6 +115,31 @@ pub(super) fn turn_view(book: &Book, at: Time, history: bool) -> Result<()> {
     ))
 }
 
+pub(super) fn branch_meta(book: &Book, at: Time) -> Result<()> {
+    let rows = book
+        .branch_meta(at)?
+        .into_iter()
+        .map(|row| {
+            let ordinal = row
+                .ordinal
+                .map_or_else(|| "null".into(), |value| value.to_string());
+            let source_date = row.source_date.map_or_else(
+                || "null".into(),
+                |date| quote(&date.format("%Y-%m-%d").to_string()),
+            );
+            format!(
+                r#"{{"id":{},"ordinal":{ordinal},"source_date":{source_date}}}"#,
+                quote(&row.id),
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    write_line(&format!(
+        r#"{{"revision":{},"records":[{rows}]}}"#,
+        quote(&book.snapshot_revision()),
+    ))
+}
+
 pub(super) fn wake_view(book: &Book, at: Time) -> Result<()> {
     let mut rows = Vec::new();
     for r in book.wake_view(at)? {

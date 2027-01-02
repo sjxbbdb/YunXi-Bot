@@ -679,6 +679,108 @@ fn turn_view_retains_only_approved_bytes_and_refuses_invalid_reads() {
 }
 
 #[test]
+fn branch_meta_projects_only_current_authorized_ordinals_and_user_dates() {
+    let f = Trial::new();
+    let with_source = |id, role, date, summary| {
+        let result = f.input(
+            &[
+                "--at",
+                AT,
+                "--source",
+                "private_session",
+                id,
+                role,
+                date,
+                "add",
+                id,
+                "观鸟",
+                summary,
+                "细节",
+                "海边活动记录",
+            ],
+            "不可返回的发言正文",
+        );
+        assert!(result.status.success(), "{result:?}");
+    };
+    with_source(
+        "arabic",
+        "user",
+        "2026-01-02T23:45:00-05:00",
+        "观鸟·第000013次",
+    );
+    with_source("chinese", "assistant", AT, "观鸟·第一百零二轮");
+    with_source("withdrawn", "user", AT, "撤回·第33回");
+    with_source("old_revision", "user", AT, "将更正·第30届");
+    f.run(
+        AT,
+        &["revise", "corrected", "old_revision", "无原话来源的新版本"],
+    );
+    f.run(AT, &["add", "auto", "海边活动记录"]);
+    f.run(
+        AT,
+        &["add", "fullwidth", "观鸟", "第００８届", "细节", "记录"],
+    );
+    f.run(
+        AT,
+        &["add", "ambiguous", "观鸟", "第2场和第三期", "细节", "记录"],
+    );
+    f.run(AT, &["add", "zero", "观鸟", "第0000次", "细节", "记录"]);
+    f.run(
+        AT,
+        &["add", "chapter", "观鸟", "第15章", "第66回", "第22次"],
+    );
+    f.run(AT, &["add", "r_100", "无明确场次"]);
+    f.run(
+        AT,
+        &["append", "append", "withdrawn", "补记本身没有原始概括"],
+    );
+    f.run(AT, &["add", "muted", "观鸟", "第7场", "细节", "记录"]);
+    f.run(AT, &["add", "expired", "观鸟", "第9期", "细节", "记录"]);
+    f.run(AT, &["add", "trashed", "观鸟", "第32回", "细节", "记录"]);
+    f.run(AT, &["add", "depends", "观鸟", "第31期", "细节", "记录"]);
+    f.run(AT, &["derive", "proof", "depends", "muted"]);
+    f.run(AT, &["mute", "m", "muted"]);
+    f.run(AT, &["expire", "e", "expired", EXPIRES]);
+    f.run(AT, &["trash", "t", "trashed"]);
+    let plan = f.run(AT, &["plan", "withdrawn"]);
+    let token = plan.lines().next().unwrap().strip_prefix("token ").unwrap();
+    f.run(AT, &["redact", "cut", token, "--confirm", "withdrawn"]);
+
+    let ledger = fs::read(&f.file).unwrap();
+    let snapshot = f.run(EXPIRES, &["snapshot"]);
+    let (_, revision) = sections(&snapshot);
+    assert_eq!(
+        f.run(EXPIRES, &["branch-meta"]),
+        format!(
+            concat!(
+                r#"{{"revision":"{}","records":["#,
+                r#"{{"id":"ambiguous","ordinal":null,"source_date":null}},"#,
+                r#"{{"id":"append","ordinal":null,"source_date":null}},"#,
+                r#"{{"id":"arabic","ordinal":13,"source_date":"2026-01-02"}},"#,
+                r#"{{"id":"auto","ordinal":null,"source_date":null}},"#,
+                r#"{{"id":"chapter","ordinal":null,"source_date":null}},"#,
+                r#"{{"id":"chinese","ordinal":102,"source_date":null}},"#,
+                r#"{{"id":"corrected","ordinal":null,"source_date":null}},"#,
+                r#"{{"id":"fullwidth","ordinal":8,"source_date":null}},"#,
+                r#"{{"id":"r_100","ordinal":null,"source_date":null}},"#,
+                r#"{{"id":"zero","ordinal":null,"source_date":null}}]}}"#,
+                "\n",
+            ),
+            revision,
+        ),
+    );
+    assert!(
+        f.run("2026-08-04T12:30:00+08:00", &["branch-meta"])
+            .contains(r#""records":[]"#)
+    );
+    assert_rejected(
+        f.output(&["--at", "2026-01-03T20:59:59+08:00", "branch-meta"]),
+        "查看时刻早于最新记录",
+    );
+    assert_eq!(ledger, fs::read(&f.file).unwrap());
+}
+
+#[test]
 fn event_view_joins_sibling_evidence_without_emitting_muted_roots_or_retired_text() {
     let f = Trial::new();
     f.run(AT, &["add", "old", "项目记忆", "进度", "日期", "旧工期"]);

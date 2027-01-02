@@ -40,6 +40,13 @@ pub struct WakeRecord {
 }
 
 #[derive(Debug)]
+pub struct BranchMeta {
+    pub id: String,
+    pub ordinal: Option<u64>,
+    pub source_date: Option<chrono::NaiveDate>,
+}
+
+#[derive(Debug)]
 pub struct ActivationRecord {
     pub number: usize,
     pub id: String,
@@ -245,12 +252,18 @@ impl Book {
         Cow::Owned(b)
     }
 
+    fn wake_membership(&self, at: Time) -> Result<(BTreeSet<String>, BTreeSet<String>)> {
+        self.check_time(at)?;
+        Ok((
+            self.eligible_sources(at, true, true),
+            self.allowed(at, true),
+        ))
+    }
+
     /// Read-only local projection. Only the age gate differs from automatic recall.
     /// Project after proof closure so even titles and fanout counts respect exclusions.
     pub fn wake_view(&self, at: Time) -> Result<Vec<WakeRecord>> {
-        self.check_time(at)?;
-        let warm = self.allowed(at, true);
-        let eligible = self.eligible_sources(at, true, true);
+        let (eligible, warm) = self.wake_membership(at)?;
         let mut allowed = self.project_allowed(&eligible);
         if let Cow::Owned(ref mut view) = allowed {
             // Preserve denials. The graph checks witnesses for positive links.
@@ -311,13 +324,51 @@ impl Book {
         self.filtered(at, false)
     }
 
+    /// Project only metadata for versions currently eligible in the wake view.
+    pub fn branch_meta(&self, at: Time) -> Result<Vec<BranchMeta>> {
+        let (eligible, warm) = self.wake_membership(at)?;
+        warm.into_iter()
+            .filter(|id| eligible.contains(id))
+            .map(|id| {
+                // Automatic grouping, supplements and revisions may reuse
+                // labels from other rows. Only the original explicit input
+                // belongs to this exact version.
+                let ordinal = self.lines[self.seq(&id)]
+                    .0
+                    .split_once('\t')
+                    .and_then(|(_, line)| {
+                        let mut fields = line.split('\t');
+                        if fields.next()? != id || fields.next()? != "add" {
+                            return None;
+                        }
+                        let summary = fields.nth(1)?;
+                        fields.next()?;
+                        fields.next()?;
+                        crate::ordinals::ordinal(summary)
+                    });
+                let source_date = self
+                    .current_user_source(&id)?
+                    .map(|source| source.at.date_naive());
+                Ok(BranchMeta {
+                    id,
+                    ordinal,
+                    source_date,
+                })
+            })
+            .collect()
+    }
+
+    fn current_user_source(&self, id: &str) -> Result<Option<&ChatSource>> {
+        Ok(self.source(id)?.filter(|source| source.role == "user"))
+    }
+
     /// Project exact current user excerpts that are eligible for ambient recall.
     pub fn turn_view(&self, at: Time, history: bool) -> Result<Vec<(&str, &ChatSource)>> {
         self.check_time(at)?;
         let allowed = self.eligible_sources(at, true, history);
         let mut turns = Vec::new();
         for id in self.current.values().filter(|id| allowed.contains(*id)) {
-            if let Some(source) = self.source(id)?.filter(|source| source.role == "user") {
+            if let Some(source) = self.current_user_source(id)? {
                 turns.push((id.as_str(), source));
             }
         }

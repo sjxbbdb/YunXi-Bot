@@ -4,6 +4,7 @@ mod controls;
 mod graph;
 mod language;
 mod native;
+mod ordinals;
 mod proof;
 mod provenance;
 mod records;
@@ -28,7 +29,7 @@ pub use storage::{
 };
 pub use tagging::{Origin, Tag};
 
-pub use controls::{ActivationRecord, Decision, Suggestion, WakeRecord};
+pub use controls::{ActivationRecord, BranchMeta, Decision, Suggestion, WakeRecord};
 pub use withdrawal::Plan;
 pub fn requires_v4(op: &str) -> bool {
     matches!(
