@@ -1,0 +1,4319 @@
+{
+  "1000": {
+    "sha256": "1e247096dd1ebc9acbe9ed47ecd65b3cd599bada623867b79c84d9d43cb07e65",
+    "eligible": 998,
+    "groups": 204,
+    "negative_sizes": {
+      "trashed_lookup": 6,
+      "muted_ambient": 6,
+      "absent_code": 0,
+      "dense_ambiguous": 6,
+      "refused_lookup": 0
+    },
+    "original56": {
+      "against_original": {
+        "n": 56,
+        "before": [
+          46,
+          51
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [
+          "garden_link_check",
+          "birds_link_departure",
+          "printing_link_replacement",
+          "clay_link_departure",
+          "cycle_link_check"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "first_blind_pass": {
+        "n": 56,
+        "before": [
+          46,
+          51
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [
+          "garden_link_check",
+          "birds_link_departure",
+          "printing_link_replacement",
+          "clay_link_departure",
+          "cycle_link_check"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "second_change": {
+        "n": 56,
+        "before": [
+          54,
+          56
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "current": {
+        "n": 56,
+        "before": [
+          46,
+          51
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [
+          "garden_link_check",
+          "birds_link_departure",
+          "printing_link_replacement",
+          "clay_link_departure",
+          "cycle_link_check"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "after_source_month": {
+        "n": 56,
+        "before": [
+          54,
+          56
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      }
+    },
+    "ab": {
+      "against_original": {
+        "n": 20,
+        "before": [
+          9,
+          13
+        ],
+        "after": [
+          15,
+          20
+        ],
+        "gained": [
+          "a_link_01",
+          "a_link_02",
+          "a_link_03",
+          "a_link_04",
+          "a_link_05",
+          "a_link_06",
+          "b_26"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "first_blind_pass": {
+        "n": 20,
+        "before": [
+          9,
+          13
+        ],
+        "after": [
+          14,
+          20
+        ],
+        "gained": [
+          "a_link_01",
+          "a_link_02",
+          "a_link_03",
+          "a_link_04",
+          "a_link_05",
+          "a_link_06",
+          "b_26"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "second_change": {
+        "n": 20,
+        "before": [
+          14,
+          20
+        ],
+        "after": [
+          15,
+          20
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "current": {
+        "n": 20,
+        "before": [
+          9,
+          13
+        ],
+        "after": [
+          15,
+          20
+        ],
+        "gained": [
+          "a_link_01",
+          "a_link_02",
+          "a_link_03",
+          "a_link_04",
+          "a_link_05",
+          "a_link_06",
+          "b_26"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "after_source_month": {
+        "n": 20,
+        "before": [
+          15,
+          20
+        ],
+        "after": [
+          15,
+          20
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      }
+    },
+    "timings": {
+      "baseline": {
+        "1": {
+          "warmup_ms": 89.957583,
+          "timings": {
+            "query_ms": {
+              "median": 21.4586,
+              "p95": 32.7866
+            },
+            "encode_ms": {
+              "median": 12.8304,
+              "p95": 21.0234
+            },
+            "preview_ms": {
+              "median": 0.8447,
+              "p95": 1.1275
+            },
+            "unload_ms": {
+              "median": 0.0591,
+              "p95": 0.0778
+            },
+            "candidates": {
+              "median": 476.0,
+              "p95": 765
+            },
+            "bytes_read": {
+              "median": 3372.5,
+              "p95": 3510
+            }
+          },
+          "repeats": 1,
+          "turns": 76,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 103.607042,
+          "timings": {
+            "query_ms": {
+              "median": 21.2753,
+              "p95": 32.4727
+            },
+            "encode_ms": {
+              "median": 12.9656,
+              "p95": 21.3804
+            },
+            "preview_ms": {
+              "median": 0.8158,
+              "p95": 1.1169
+            },
+            "unload_ms": {
+              "median": 0.0576,
+              "p95": 0.0716
+            },
+            "candidates": {
+              "median": 476.0,
+              "p95": 765
+            },
+            "bytes_read": {
+              "median": 3372.5,
+              "p95": 3510
+            }
+          },
+          "repeats": 1,
+          "turns": 76,
+          "overlap": 76
+        },
+        "index_ms": 153.429,
+        "draft_ms": 48.516667
+      },
+      "final": {
+        "1": {
+          "warmup_ms": 94.173333,
+          "timings": {
+            "query_ms": {
+              "median": 22.1063,
+              "p95": 34.1495
+            },
+            "encode_ms": {
+              "median": 12.7661,
+              "p95": 20.5197
+            },
+            "preview_ms": {
+              "median": 0.8242,
+              "p95": 1.1058
+            },
+            "unload_ms": {
+              "median": 0.0631,
+              "p95": 0.0844
+            },
+            "candidates": {
+              "median": 487.5,
+              "p95": 783
+            },
+            "bytes_read": {
+              "median": 3436.0,
+              "p95": 3558
+            }
+          },
+          "repeats": 3,
+          "turns": 228,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 107.464917,
+          "timings": {
+            "query_ms": {
+              "median": 22.3831,
+              "p95": 34.4067
+            },
+            "encode_ms": {
+              "median": 12.7273,
+              "p95": 20.8494
+            },
+            "preview_ms": {
+              "median": 0.8336,
+              "p95": 1.1234
+            },
+            "unload_ms": {
+              "median": 0.0634,
+              "p95": 0.0829
+            },
+            "candidates": {
+              "median": 487.5,
+              "p95": 783
+            },
+            "bytes_read": {
+              "median": 3436.0,
+              "p95": 3558
+            }
+          },
+          "repeats": 3,
+          "turns": 228,
+          "overlap": 227
+        },
+        "index_ms": 164.8965,
+        "draft_ms": 44.776959
+      },
+      "latest": {
+        "1": {
+          "warmup_ms": 91.448625,
+          "timings": {
+            "query_ms": {
+              "median": 22.3194,
+              "p95": 34.1767
+            },
+            "encode_ms": {
+              "median": 12.8818,
+              "p95": 20.7306
+            },
+            "preview_ms": {
+              "median": 0.8145,
+              "p95": 1.0924
+            },
+            "unload_ms": {
+              "median": 0.0607,
+              "p95": 0.0808
+            },
+            "candidates": {
+              "median": 492.0,
+              "p95": 783
+            },
+            "bytes_read": {
+              "median": 3439.0,
+              "p95": 3558
+            }
+          },
+          "repeats": 3,
+          "turns": 228,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 105.186875,
+          "timings": {
+            "query_ms": {
+              "median": 22.7445,
+              "p95": 34.0249
+            },
+            "encode_ms": {
+              "median": 13.1729,
+              "p95": 20.4602
+            },
+            "preview_ms": {
+              "median": 0.827,
+              "p95": 1.1367
+            },
+            "unload_ms": {
+              "median": 0.0631,
+              "p95": 0.0809
+            },
+            "candidates": {
+              "median": 492.0,
+              "p95": 783
+            },
+            "bytes_read": {
+              "median": 3439.0,
+              "p95": 3558
+            }
+          },
+          "repeats": 3,
+          "turns": 228,
+          "overlap": 228
+        },
+        "index_ms": 155.646708,
+        "draft_ms": 43.990833
+      },
+      "current": {
+        "1": {
+          "warmup_ms": 93.1875,
+          "timings": {
+            "query_ms": {
+              "median": 22.2427,
+              "p95": 34.5057
+            },
+            "encode_ms": {
+              "median": 12.6896,
+              "p95": 20.802
+            },
+            "preview_ms": {
+              "median": 0.8191,
+              "p95": 1.113
+            },
+            "unload_ms": {
+              "median": 0.0616,
+              "p95": 0.078
+            },
+            "candidates": {
+              "median": 492.0,
+              "p95": 783
+            },
+            "bytes_read": {
+              "median": 3439.0,
+              "p95": 3558
+            }
+          },
+          "repeats": 3,
+          "turns": 228,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 106.679792,
+          "timings": {
+            "query_ms": {
+              "median": 23.1396,
+              "p95": 35.1108
+            },
+            "encode_ms": {
+              "median": 13.4206,
+              "p95": 21.7428
+            },
+            "preview_ms": {
+              "median": 0.8368,
+              "p95": 1.1253
+            },
+            "unload_ms": {
+              "median": 0.0658,
+              "p95": 0.0885
+            },
+            "candidates": {
+              "median": 492.0,
+              "p95": 783
+            },
+            "bytes_read": {
+              "median": 3439.0,
+              "p95": 3558
+            }
+          },
+          "repeats": 3,
+          "turns": 228,
+          "overlap": 228
+        },
+        "index_ms": 165.09025,
+        "draft_ms": 46.719709
+      }
+    },
+    "ranks": {
+      "baseline": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 2,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 1,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 1,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 2,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 4,
+        "garden_link_check": 0,
+        "birds_link_departure": 0,
+        "printing_link_replacement": 0,
+        "clay_link_departure": 0,
+        "cycle_link_check": 0,
+        "storage_round": 3,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 0,
+        "a_link_02": 0,
+        "a_link_03": 0,
+        "a_link_04": 0,
+        "a_link_05": 0,
+        "a_link_06": 0,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "b_01": 1,
+        "b_02": 1,
+        "b_03": 1,
+        "b_04": 1,
+        "b_05": 1,
+        "b_06": 4,
+        "b_07": 2,
+        "b_08": 2,
+        "b_25": 5,
+        "b_26": 0
+      },
+      "final": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 1,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 1,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 1,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 1,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 1,
+        "garden_link_check": 1,
+        "birds_link_departure": 1,
+        "printing_link_replacement": 1,
+        "clay_link_departure": 4,
+        "cycle_link_check": 1,
+        "storage_round": 1,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 5,
+        "a_link_02": 1,
+        "a_link_03": 4,
+        "a_link_04": 1,
+        "a_link_05": 5,
+        "a_link_06": 6,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "b_01": 1,
+        "b_02": 1,
+        "b_03": 1,
+        "b_04": 1,
+        "b_05": 1,
+        "b_06": 4,
+        "b_07": 2,
+        "b_08": 1,
+        "b_25": 1,
+        "b_26": 1
+      },
+      "latest": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 1,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 1,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 1,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 1,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 1,
+        "garden_link_check": 1,
+        "birds_link_departure": 1,
+        "printing_link_replacement": 1,
+        "clay_link_departure": 4,
+        "cycle_link_check": 1,
+        "storage_round": 1,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 5,
+        "a_link_02": 1,
+        "a_link_03": 4,
+        "a_link_04": 1,
+        "a_link_05": 5,
+        "a_link_06": 6,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "b_01": 1,
+        "b_02": 1,
+        "b_03": 1,
+        "b_04": 1,
+        "b_05": 1,
+        "b_06": 1,
+        "b_07": 2,
+        "b_08": 1,
+        "b_25": 1,
+        "b_26": 1
+      },
+      "current": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 1,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 1,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 1,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 1,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 1,
+        "garden_link_check": 1,
+        "birds_link_departure": 1,
+        "printing_link_replacement": 1,
+        "clay_link_departure": 4,
+        "cycle_link_check": 1,
+        "storage_round": 1,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 5,
+        "a_link_02": 1,
+        "a_link_03": 4,
+        "a_link_04": 1,
+        "a_link_05": 5,
+        "a_link_06": 6,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "b_01": 1,
+        "b_02": 1,
+        "b_03": 1,
+        "b_04": 1,
+        "b_05": 1,
+        "b_06": 1,
+        "b_07": 2,
+        "b_08": 1,
+        "b_25": 1,
+        "b_26": 1
+      }
+    },
+    "ab_by_family": {
+      "latest_user": {
+        "first": {
+          "n": 3,
+          "before": [
+            2,
+            3
+          ],
+          "after": [
+            2,
+            3
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        },
+        "now": {
+          "n": 3,
+          "before": [
+            2,
+            3
+          ],
+          "after": [
+            2,
+            3
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "linked_clues": {
+        "first": {
+          "n": 8,
+          "before": [
+            0,
+            1
+          ],
+          "after": [
+            4,
+            8
+          ],
+          "gained": [
+            "a_link_01",
+            "a_link_02",
+            "a_link_03",
+            "a_link_04",
+            "a_link_05",
+            "a_link_06",
+            "b_26"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        },
+        "now": {
+          "n": 8,
+          "before": [
+            0,
+            1
+          ],
+          "after": [
+            4,
+            8
+          ],
+          "gained": [
+            "a_link_01",
+            "a_link_02",
+            "a_link_03",
+            "a_link_04",
+            "a_link_05",
+            "a_link_06",
+            "b_26"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "multi_clue": {
+        "first": {
+          "n": 2,
+          "before": [
+            2,
+            2
+          ],
+          "after": [
+            2,
+            2
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        },
+        "now": {
+          "n": 2,
+          "before": [
+            2,
+            2
+          ],
+          "after": [
+            2,
+            2
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "same_name": {
+        "first": {
+          "n": 1,
+          "before": [
+            0,
+            1
+          ],
+          "after": [
+            0,
+            1
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        },
+        "now": {
+          "n": 1,
+          "before": [
+            0,
+            1
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "source_date": {
+        "first": {
+          "n": 6,
+          "before": [
+            5,
+            6
+          ],
+          "after": [
+            6,
+            6
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        },
+        "now": {
+          "n": 6,
+          "before": [
+            5,
+            6
+          ],
+          "after": [
+            6,
+            6
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      }
+    },
+    "edges_control": {
+      "n": 1000,
+      "count": 12,
+      "before": 0,
+      "after": 12,
+      "weight_positive": 12,
+      "denied_gain": 0,
+      "order_changes_between_process_counts": 0
+    },
+    "input_files": {
+      "fresh": "8619882ac3d49160eec350babf81c7cdd65f42dbad4755977281f03f6b161355",
+      "second": "786a1cc05ddbc70885dfd3d8f601b402d80847f1e492f656ba785876a767ef80",
+      "a": "65ba5137674962faa22be1ed4a4814c49ced5d1202311cd486d83b9e3815dadc",
+      "b": "03de6e5f4d1331218a5d3853545926afb4bfd3cbcfa1c39efa662c3bd166225c",
+      "c": "6953be9922e1bed7c99790779e414b5a51535b14d9980f894767bc56e04dbdf3",
+      "d": "c20b75f2e8ad9d15d50b088c62c727e7171c458bb52dabac1996920251e76279"
+    },
+    "paired_ms": {
+      "baseline": {
+        "1": {
+          "56": [
+            20.549,
+            32.004
+          ],
+          "56ab": [
+            21.459,
+            32.787
+          ]
+        },
+        "4": {
+          "56": [
+            20.681,
+            32.356
+          ],
+          "56ab": [
+            21.275,
+            32.473
+          ]
+        }
+      },
+      "verified": {
+        "1": {
+          "56": [
+            21.655,
+            32.922
+          ],
+          "56ab": [
+            22.243,
+            34.506
+          ]
+        },
+        "4": {
+          "56": [
+            22.394,
+            34.508
+          ],
+          "56ab": [
+            23.14,
+            35.111
+          ]
+        }
+      }
+    }
+  },
+  "10000": {
+    "sha256": "587a28b5468ca8d47b2c9b54e32b7930e05a696dea299c1a5c3e966bcfdeae67",
+    "eligible": 9998,
+    "groups": 2004,
+    "negative_sizes": {
+      "trashed_lookup": 6,
+      "muted_ambient": 6,
+      "absent_code": 0,
+      "dense_ambiguous": 6,
+      "refused_lookup": 0
+    },
+    "original56": {
+      "against_original": {
+        "n": 56,
+        "before": [
+          42,
+          47
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [
+          "printing_three_days_ago",
+          "rehearsal_sept_end",
+          "garden_link_check",
+          "birds_link_departure",
+          "printing_link_replacement",
+          "clay_link_departure",
+          "cycle_link_check",
+          "storage_round",
+          "reading_round"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "first_blind_pass": {
+        "n": 56,
+        "before": [
+          42,
+          47
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [
+          "printing_three_days_ago",
+          "rehearsal_sept_end",
+          "garden_link_check",
+          "birds_link_departure",
+          "printing_link_replacement",
+          "clay_link_departure",
+          "cycle_link_check",
+          "storage_round",
+          "reading_round"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "second_change": {
+        "n": 56,
+        "before": [
+          54,
+          56
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "current": {
+        "n": 56,
+        "before": [
+          42,
+          47
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [
+          "printing_three_days_ago",
+          "rehearsal_sept_end",
+          "garden_link_check",
+          "birds_link_departure",
+          "printing_link_replacement",
+          "clay_link_departure",
+          "cycle_link_check",
+          "storage_round",
+          "reading_round"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "after_source_month": {
+        "n": 56,
+        "before": [
+          54,
+          56
+        ],
+        "after": [
+          54,
+          56
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      }
+    },
+    "ab": {
+      "against_original": {
+        "n": 40,
+        "before": [
+          10,
+          15
+        ],
+        "after": [
+          27,
+          38
+        ],
+        "gained": [
+          "a_link_01",
+          "a_link_02",
+          "a_link_03",
+          "a_link_04",
+          "a_link_05",
+          "a_link_06",
+          "a_link_07",
+          "a_link_08",
+          "a_link_09",
+          "a_link_10",
+          "a_link_11",
+          "a_link_12",
+          "b_05",
+          "b_06",
+          "b_08",
+          "b_10",
+          "b_12",
+          "b_13",
+          "b_14",
+          "b_15",
+          "b_26",
+          "b_27",
+          "b_28"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "b_07",
+          "b_25"
+        ]
+      },
+      "first_blind_pass": {
+        "n": 40,
+        "before": [
+          10,
+          15
+        ],
+        "after": [
+          20,
+          31
+        ],
+        "gained": [
+          "a_link_01",
+          "a_link_02",
+          "a_link_03",
+          "a_link_04",
+          "a_link_05",
+          "a_link_06",
+          "a_link_07",
+          "a_link_08",
+          "a_link_09",
+          "a_link_10",
+          "a_link_11",
+          "b_08",
+          "b_14",
+          "b_26",
+          "b_27",
+          "b_28"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "a_link_12",
+          "b_05",
+          "b_06",
+          "b_07",
+          "b_10",
+          "b_12",
+          "b_13",
+          "b_15",
+          "b_25"
+        ]
+      },
+      "second_change": {
+        "n": 40,
+        "before": [
+          20,
+          31
+        ],
+        "after": [
+          27,
+          38
+        ],
+        "gained": [
+          "a_link_12",
+          "b_05",
+          "b_06",
+          "b_10",
+          "b_12",
+          "b_13",
+          "b_15"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "b_07",
+          "b_25"
+        ]
+      },
+      "current": {
+        "n": 40,
+        "before": [
+          10,
+          15
+        ],
+        "after": [
+          27,
+          38
+        ],
+        "gained": [
+          "a_link_01",
+          "a_link_02",
+          "a_link_03",
+          "a_link_04",
+          "a_link_05",
+          "a_link_06",
+          "a_link_07",
+          "a_link_08",
+          "a_link_09",
+          "a_link_10",
+          "a_link_11",
+          "a_link_12",
+          "b_05",
+          "b_06",
+          "b_08",
+          "b_10",
+          "b_12",
+          "b_13",
+          "b_14",
+          "b_15",
+          "b_26",
+          "b_27",
+          "b_28"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "b_07",
+          "b_25"
+        ]
+      },
+      "after_source_month": {
+        "n": 40,
+        "before": [
+          27,
+          38
+        ],
+        "after": [
+          27,
+          38
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "b_07",
+          "b_25"
+        ]
+      }
+    },
+    "timings": {
+      "baseline": {
+        "1": {
+          "warmup_ms": 8.600375,
+          "timings": {
+            "query_ms": {
+              "median": 36.1764,
+              "p95": 53.3105
+            },
+            "encode_ms": {
+              "median": 13.6042,
+              "p95": 20.919
+            },
+            "preview_ms": {
+              "median": 0.2048,
+              "p95": 0.8395
+            },
+            "unload_ms": {
+              "median": 0.0643,
+              "p95": 0.0798
+            },
+            "candidates": {
+              "median": 1091.0,
+              "p95": 1547
+            },
+            "bytes_read": {
+              "median": 3412.5,
+              "p95": 3534
+            }
+          },
+          "repeats": 1,
+          "turns": 96,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 98.246959,
+          "timings": {
+            "query_ms": {
+              "median": 36.3189,
+              "p95": 53.5351
+            },
+            "encode_ms": {
+              "median": 14.0742,
+              "p95": 22.1085
+            },
+            "preview_ms": {
+              "median": 0.1916,
+              "p95": 0.8589
+            },
+            "unload_ms": {
+              "median": 0.0642,
+              "p95": 0.088
+            },
+            "candidates": {
+              "median": 1091.0,
+              "p95": 1547
+            },
+            "bytes_read": {
+              "median": 3412.5,
+              "p95": 3534
+            }
+          },
+          "repeats": 1,
+          "turns": 96,
+          "overlap": 96
+        },
+        "index_ms": 1194.4805,
+        "draft_ms": 452.974666
+      },
+      "final": {
+        "1": {
+          "warmup_ms": 7.695667,
+          "timings": {
+            "query_ms": {
+              "median": 40.6456,
+              "p95": 57.2851
+            },
+            "encode_ms": {
+              "median": 14.482,
+              "p95": 22.3818
+            },
+            "preview_ms": {
+              "median": 0.1933,
+              "p95": 0.8276
+            },
+            "unload_ms": {
+              "median": 0.0646,
+              "p95": 0.0814
+            },
+            "candidates": {
+              "median": 1208.5,
+              "p95": 1570
+            },
+            "bytes_read": {
+              "median": 3444.0,
+              "p95": 3570
+            }
+          },
+          "repeats": 3,
+          "turns": 288,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 104.422208,
+          "timings": {
+            "query_ms": {
+              "median": 39.6416,
+              "p95": 55.6427
+            },
+            "encode_ms": {
+              "median": 14.302,
+              "p95": 22.2252
+            },
+            "preview_ms": {
+              "median": 0.1984,
+              "p95": 0.8192
+            },
+            "unload_ms": {
+              "median": 0.0649,
+              "p95": 0.0851
+            },
+            "candidates": {
+              "median": 1208.5,
+              "p95": 1570
+            },
+            "bytes_read": {
+              "median": 3444.0,
+              "p95": 3570
+            }
+          },
+          "repeats": 3,
+          "turns": 288,
+          "overlap": 288
+        },
+        "index_ms": 1445.110375,
+        "draft_ms": 465.739334
+      },
+      "latest": {
+        "1": {
+          "warmup_ms": 9.592583,
+          "timings": {
+            "query_ms": {
+              "median": 40.0611,
+              "p95": 56.883
+            },
+            "encode_ms": {
+              "median": 14.2123,
+              "p95": 21.6428
+            },
+            "preview_ms": {
+              "median": 0.1946,
+              "p95": 0.8138
+            },
+            "unload_ms": {
+              "median": 0.0649,
+              "p95": 0.0846
+            },
+            "candidates": {
+              "median": 1225.5,
+              "p95": 1570
+            },
+            "bytes_read": {
+              "median": 3449.0,
+              "p95": 3568
+            }
+          },
+          "repeats": 3,
+          "turns": 288,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 124.371667,
+          "timings": {
+            "query_ms": {
+              "median": 42.1869,
+              "p95": 59.7433
+            },
+            "encode_ms": {
+              "median": 15.7308,
+              "p95": 24.3131
+            },
+            "preview_ms": {
+              "median": 0.2036,
+              "p95": 0.867
+            },
+            "unload_ms": {
+              "median": 0.0715,
+              "p95": 0.0915
+            },
+            "candidates": {
+              "median": 1225.5,
+              "p95": 1570
+            },
+            "bytes_read": {
+              "median": 3449.0,
+              "p95": 3568
+            }
+          },
+          "repeats": 3,
+          "turns": 288,
+          "overlap": 288
+        },
+        "index_ms": 1389.008916,
+        "draft_ms": 446.362042
+      },
+      "current": {
+        "1": {
+          "warmup_ms": 8.615667,
+          "timings": {
+            "query_ms": {
+              "median": 43.2105,
+              "p95": 60.5854
+            },
+            "encode_ms": {
+              "median": 15.8196,
+              "p95": 24.9312
+            },
+            "preview_ms": {
+              "median": 0.2035,
+              "p95": 0.8659
+            },
+            "unload_ms": {
+              "median": 0.0708,
+              "p95": 0.104
+            },
+            "candidates": {
+              "median": 1225.5,
+              "p95": 1570
+            },
+            "bytes_read": {
+              "median": 3449.0,
+              "p95": 3568
+            }
+          },
+          "repeats": 3,
+          "turns": 288,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 120.620916,
+          "timings": {
+            "query_ms": {
+              "median": 42.5162,
+              "p95": 59.3058
+            },
+            "encode_ms": {
+              "median": 15.5332,
+              "p95": 24.4133
+            },
+            "preview_ms": {
+              "median": 0.2122,
+              "p95": 0.8958
+            },
+            "unload_ms": {
+              "median": 0.0715,
+              "p95": 0.1066
+            },
+            "candidates": {
+              "median": 1225.5,
+              "p95": 1570
+            },
+            "bytes_read": {
+              "median": 3449.0,
+              "p95": 3568
+            }
+          },
+          "repeats": 3,
+          "turns": 288,
+          "overlap": 287
+        },
+        "index_ms": 1420.5405,
+        "draft_ms": 460.00325
+      }
+    },
+    "ranks": {
+      "baseline": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 2,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 1,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 3,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 0,
+        "reading_month_end": 5,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 0,
+        "garden_link_check": 0,
+        "birds_link_departure": 0,
+        "printing_link_replacement": 0,
+        "clay_link_departure": 0,
+        "cycle_link_check": 0,
+        "storage_round": 0,
+        "rehearsal_round": 1,
+        "clay_round": 3,
+        "reading_round": 0,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 0,
+        "a_link_02": 0,
+        "a_link_03": 0,
+        "a_link_04": 0,
+        "a_link_05": 0,
+        "a_link_06": 0,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "a_link_07": 0,
+        "a_link_08": 0,
+        "a_link_09": 0,
+        "a_link_10": 0,
+        "a_link_11": 0,
+        "a_link_12": 0,
+        "a_date_02": 2,
+        "a_correct_02": 1,
+        "a_multi_03": 1,
+        "a_multi_04": 1,
+        "b_01": 3,
+        "b_02": 4,
+        "b_03": 1,
+        "b_04": 3,
+        "b_05": 0,
+        "b_06": 0,
+        "b_07": 0,
+        "b_08": 0,
+        "b_09": 1,
+        "b_10": 0,
+        "b_11": 1,
+        "b_12": 0,
+        "b_13": 0,
+        "b_14": 0,
+        "b_15": 0,
+        "b_16": 2,
+        "b_25": 0,
+        "b_26": 0,
+        "b_27": 0,
+        "b_28": 0
+      },
+      "final": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 1,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 1,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 1,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 1,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 1,
+        "garden_link_check": 1,
+        "birds_link_departure": 1,
+        "printing_link_replacement": 1,
+        "clay_link_departure": 4,
+        "cycle_link_check": 1,
+        "storage_round": 1,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 6,
+        "a_link_02": 1,
+        "a_link_03": 4,
+        "a_link_04": 1,
+        "a_link_05": 5,
+        "a_link_06": 6,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "a_link_07": 6,
+        "a_link_08": 5,
+        "a_link_09": 4,
+        "a_link_10": 4,
+        "a_link_11": 1,
+        "a_link_12": 0,
+        "a_date_02": 1,
+        "a_correct_02": 1,
+        "a_multi_03": 1,
+        "a_multi_04": 1,
+        "b_01": 1,
+        "b_02": 4,
+        "b_03": 1,
+        "b_04": 1,
+        "b_05": 0,
+        "b_06": 0,
+        "b_07": 0,
+        "b_08": 2,
+        "b_09": 1,
+        "b_10": 0,
+        "b_11": 1,
+        "b_12": 0,
+        "b_13": 0,
+        "b_14": 1,
+        "b_15": 0,
+        "b_16": 1,
+        "b_25": 0,
+        "b_26": 1,
+        "b_27": 4,
+        "b_28": 1
+      },
+      "latest": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 1,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 1,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 1,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 1,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 1,
+        "garden_link_check": 1,
+        "birds_link_departure": 1,
+        "printing_link_replacement": 1,
+        "clay_link_departure": 4,
+        "cycle_link_check": 1,
+        "storage_round": 1,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 6,
+        "a_link_02": 1,
+        "a_link_03": 4,
+        "a_link_04": 1,
+        "a_link_05": 5,
+        "a_link_06": 6,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "a_link_07": 6,
+        "a_link_08": 5,
+        "a_link_09": 4,
+        "a_link_10": 4,
+        "a_link_11": 1,
+        "a_link_12": 6,
+        "a_date_02": 1,
+        "a_correct_02": 1,
+        "a_multi_03": 1,
+        "a_multi_04": 1,
+        "b_01": 1,
+        "b_02": 1,
+        "b_03": 1,
+        "b_04": 1,
+        "b_05": 1,
+        "b_06": 1,
+        "b_07": 0,
+        "b_08": 1,
+        "b_09": 1,
+        "b_10": 1,
+        "b_11": 1,
+        "b_12": 1,
+        "b_13": 1,
+        "b_14": 1,
+        "b_15": 2,
+        "b_16": 1,
+        "b_25": 0,
+        "b_26": 1,
+        "b_27": 4,
+        "b_28": 1
+      },
+      "current": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 1,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 1,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 1,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 1,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 1,
+        "garden_link_check": 1,
+        "birds_link_departure": 1,
+        "printing_link_replacement": 1,
+        "clay_link_departure": 4,
+        "cycle_link_check": 1,
+        "storage_round": 1,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 6,
+        "a_link_02": 1,
+        "a_link_03": 4,
+        "a_link_04": 1,
+        "a_link_05": 5,
+        "a_link_06": 6,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "a_link_07": 6,
+        "a_link_08": 5,
+        "a_link_09": 4,
+        "a_link_10": 4,
+        "a_link_11": 1,
+        "a_link_12": 6,
+        "a_date_02": 1,
+        "a_correct_02": 1,
+        "a_multi_03": 1,
+        "a_multi_04": 1,
+        "b_01": 1,
+        "b_02": 1,
+        "b_03": 1,
+        "b_04": 1,
+        "b_05": 1,
+        "b_06": 1,
+        "b_07": 0,
+        "b_08": 1,
+        "b_09": 1,
+        "b_10": 1,
+        "b_11": 1,
+        "b_12": 1,
+        "b_13": 1,
+        "b_14": 1,
+        "b_15": 2,
+        "b_16": 1,
+        "b_25": 0,
+        "b_26": 1,
+        "b_27": 4,
+        "b_28": 1
+      }
+    },
+    "ab_by_family": {
+      "latest_user": {
+        "first": {
+          "n": 5,
+          "before": [
+            3,
+            3
+          ],
+          "after": [
+            3,
+            3
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "b_07",
+            "b_13"
+          ]
+        },
+        "now": {
+          "n": 5,
+          "before": [
+            3,
+            3
+          ],
+          "after": [
+            4,
+            4
+          ],
+          "gained": [
+            "b_13"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "b_07"
+          ]
+        }
+      },
+      "linked_clues": {
+        "first": {
+          "n": 16,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            5,
+            14
+          ],
+          "gained": [
+            "a_link_01",
+            "a_link_02",
+            "a_link_03",
+            "a_link_04",
+            "a_link_05",
+            "a_link_06",
+            "a_link_07",
+            "a_link_08",
+            "a_link_09",
+            "a_link_10",
+            "a_link_11",
+            "b_26",
+            "b_27",
+            "b_28"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "a_link_12",
+            "b_25"
+          ]
+        },
+        "now": {
+          "n": 16,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            5,
+            15
+          ],
+          "gained": [
+            "a_link_01",
+            "a_link_02",
+            "a_link_03",
+            "a_link_04",
+            "a_link_05",
+            "a_link_06",
+            "a_link_07",
+            "a_link_08",
+            "a_link_09",
+            "a_link_10",
+            "a_link_11",
+            "a_link_12",
+            "b_26",
+            "b_27",
+            "b_28"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "b_25"
+          ]
+        }
+      },
+      "multi_clue": {
+        "first": {
+          "n": 4,
+          "before": [
+            4,
+            4
+          ],
+          "after": [
+            4,
+            4
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        },
+        "now": {
+          "n": 4,
+          "before": [
+            4,
+            4
+          ],
+          "after": [
+            4,
+            4
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "same_name": {
+        "first": {
+          "n": 2,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "b_06",
+            "b_12"
+          ]
+        },
+        "now": {
+          "n": 2,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            2,
+            2
+          ],
+          "gained": [
+            "b_06",
+            "b_12"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "source_date": {
+        "first": {
+          "n": 13,
+          "before": [
+            3,
+            8
+          ],
+          "after": [
+            8,
+            10
+          ],
+          "gained": [
+            "b_08",
+            "b_14"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "b_05",
+            "b_10",
+            "b_15"
+          ]
+        },
+        "now": {
+          "n": 13,
+          "before": [
+            3,
+            8
+          ],
+          "after": [
+            12,
+            13
+          ],
+          "gained": [
+            "b_05",
+            "b_08",
+            "b_10",
+            "b_14",
+            "b_15"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      }
+    },
+    "edges_control": {
+      "n": 10000,
+      "count": 12,
+      "before": 0,
+      "after": 12,
+      "weight_positive": 12,
+      "denied_gain": 0,
+      "order_changes_between_process_counts": 0
+    },
+    "input_files": {
+      "fresh": "8619882ac3d49160eec350babf81c7cdd65f42dbad4755977281f03f6b161355",
+      "second": "786a1cc05ddbc70885dfd3d8f601b402d80847f1e492f656ba785876a767ef80",
+      "a": "65ba5137674962faa22be1ed4a4814c49ced5d1202311cd486d83b9e3815dadc",
+      "b": "03de6e5f4d1331218a5d3853545926afb4bfd3cbcfa1c39efa662c3bd166225c",
+      "c": "6953be9922e1bed7c99790779e414b5a51535b14d9980f894767bc56e04dbdf3",
+      "d": "c20b75f2e8ad9d15d50b088c62c727e7171c458bb52dabac1996920251e76279"
+    },
+    "paired_ms": {
+      "baseline": {
+        "1": {
+          "56": [
+            35.163,
+            52.695
+          ],
+          "56ab": [
+            36.176,
+            53.311
+          ]
+        },
+        "4": {
+          "56": [
+            35.719,
+            52.642
+          ],
+          "56ab": [
+            36.319,
+            53.535
+          ]
+        }
+      },
+      "verified": {
+        "1": {
+          "56": [
+            41.418,
+            58.523
+          ],
+          "56ab": [
+            43.21,
+            60.585
+          ]
+        },
+        "4": {
+          "56": [
+            39.988,
+            56.574
+          ],
+          "56ab": [
+            42.516,
+            59.306
+          ]
+        }
+      }
+    }
+  },
+  "100000": {
+    "sha256": "cb6f4292833cb7f57cc92be692a0cf3efbfd9554bebce721e11606c438677d81",
+    "eligible": 99998,
+    "groups": 20004,
+    "negative_sizes": {
+      "trashed_lookup": 6,
+      "muted_ambient": 6,
+      "absent_code": 0,
+      "dense_ambiguous": 6,
+      "refused_lookup": 0
+    },
+    "original56": {
+      "against_original": {
+        "n": 56,
+        "before": [
+          40,
+          44
+        ],
+        "after": [
+          52,
+          56
+        ],
+        "gained": [
+          "reading_pad",
+          "printing_three_days_ago",
+          "reading_month_end",
+          "rehearsal_sept_end",
+          "garden_link_check",
+          "birds_link_departure",
+          "printing_link_replacement",
+          "clay_link_departure",
+          "cycle_link_check",
+          "storage_round",
+          "clay_round",
+          "reading_round"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "first_blind_pass": {
+        "n": 56,
+        "before": [
+          40,
+          44
+        ],
+        "after": [
+          52,
+          56
+        ],
+        "gained": [
+          "reading_pad",
+          "printing_three_days_ago",
+          "reading_month_end",
+          "rehearsal_sept_end",
+          "garden_link_check",
+          "birds_link_departure",
+          "printing_link_replacement",
+          "clay_link_departure",
+          "cycle_link_check",
+          "storage_round",
+          "clay_round",
+          "reading_round"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "second_change": {
+        "n": 56,
+        "before": [
+          52,
+          56
+        ],
+        "after": [
+          52,
+          56
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "current": {
+        "n": 56,
+        "before": [
+          40,
+          44
+        ],
+        "after": [
+          52,
+          56
+        ],
+        "gained": [
+          "reading_pad",
+          "printing_three_days_ago",
+          "reading_month_end",
+          "rehearsal_sept_end",
+          "garden_link_check",
+          "birds_link_departure",
+          "printing_link_replacement",
+          "clay_link_departure",
+          "cycle_link_check",
+          "storage_round",
+          "clay_round",
+          "reading_round"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      },
+      "after_source_month": {
+        "n": 56,
+        "before": [
+          52,
+          56
+        ],
+        "after": [
+          52,
+          56
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": []
+      }
+    },
+    "ab": {
+      "against_original": {
+        "n": 60,
+        "before": [
+          10,
+          16
+        ],
+        "after": [
+          37,
+          51
+        ],
+        "gained": [
+          "a_link_02",
+          "a_link_03",
+          "a_link_04",
+          "a_link_05",
+          "a_link_08",
+          "a_link_09",
+          "a_link_10",
+          "a_link_11",
+          "a_link_14",
+          "a_link_15",
+          "a_link_16",
+          "a_link_17",
+          "a_multi_06",
+          "b_01",
+          "b_02",
+          "b_04",
+          "b_05",
+          "b_06",
+          "b_08",
+          "b_10",
+          "b_12",
+          "b_13",
+          "b_14",
+          "b_15",
+          "b_17",
+          "b_19",
+          "b_20",
+          "b_21",
+          "b_22",
+          "b_23",
+          "b_24",
+          "b_27",
+          "b_28",
+          "b_29",
+          "b_30"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "a_link_01",
+          "a_link_06",
+          "a_link_07",
+          "a_link_12",
+          "a_link_13",
+          "a_link_18",
+          "b_07",
+          "b_25",
+          "b_26"
+        ]
+      },
+      "first_blind_pass": {
+        "n": 60,
+        "before": [
+          10,
+          16
+        ],
+        "after": [
+          23,
+          35
+        ],
+        "gained": [
+          "a_link_02",
+          "a_link_03",
+          "a_link_04",
+          "a_link_05",
+          "a_link_08",
+          "a_link_09",
+          "a_link_10",
+          "a_link_14",
+          "a_link_15",
+          "a_link_16",
+          "a_multi_06",
+          "b_01",
+          "b_04",
+          "b_08",
+          "b_14",
+          "b_21",
+          "b_28",
+          "b_29",
+          "b_30"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "a_link_01",
+          "a_link_06",
+          "a_link_07",
+          "a_link_11",
+          "a_link_12",
+          "a_link_13",
+          "a_link_17",
+          "a_link_18",
+          "b_02",
+          "b_05",
+          "b_06",
+          "b_07",
+          "b_10",
+          "b_12",
+          "b_13",
+          "b_15",
+          "b_17",
+          "b_19",
+          "b_20",
+          "b_22",
+          "b_23",
+          "b_24",
+          "b_25",
+          "b_26",
+          "b_27"
+        ]
+      },
+      "second_change": {
+        "n": 60,
+        "before": [
+          23,
+          35
+        ],
+        "after": [
+          37,
+          51
+        ],
+        "gained": [
+          "a_link_11",
+          "a_link_17",
+          "b_02",
+          "b_05",
+          "b_06",
+          "b_10",
+          "b_12",
+          "b_13",
+          "b_15",
+          "b_17",
+          "b_19",
+          "b_20",
+          "b_22",
+          "b_23",
+          "b_24",
+          "b_27"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "a_link_01",
+          "a_link_06",
+          "a_link_07",
+          "a_link_12",
+          "a_link_13",
+          "a_link_18",
+          "b_07",
+          "b_25",
+          "b_26"
+        ]
+      },
+      "current": {
+        "n": 60,
+        "before": [
+          10,
+          16
+        ],
+        "after": [
+          37,
+          51
+        ],
+        "gained": [
+          "a_link_02",
+          "a_link_03",
+          "a_link_04",
+          "a_link_05",
+          "a_link_08",
+          "a_link_09",
+          "a_link_10",
+          "a_link_11",
+          "a_link_14",
+          "a_link_15",
+          "a_link_16",
+          "a_link_17",
+          "a_multi_06",
+          "b_01",
+          "b_02",
+          "b_04",
+          "b_05",
+          "b_06",
+          "b_08",
+          "b_10",
+          "b_12",
+          "b_13",
+          "b_14",
+          "b_15",
+          "b_17",
+          "b_19",
+          "b_20",
+          "b_21",
+          "b_22",
+          "b_23",
+          "b_24",
+          "b_27",
+          "b_28",
+          "b_29",
+          "b_30"
+        ],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "a_link_01",
+          "a_link_06",
+          "a_link_07",
+          "a_link_12",
+          "a_link_13",
+          "a_link_18",
+          "b_07",
+          "b_25",
+          "b_26"
+        ]
+      },
+      "after_source_month": {
+        "n": 60,
+        "before": [
+          37,
+          51
+        ],
+        "after": [
+          37,
+          51
+        ],
+        "gained": [],
+        "lost": [],
+        "demoted": [],
+        "misses": [
+          "a_link_01",
+          "a_link_06",
+          "a_link_07",
+          "a_link_12",
+          "a_link_13",
+          "a_link_18",
+          "b_07",
+          "b_25",
+          "b_26"
+        ]
+      }
+    },
+    "timings": {
+      "baseline": {
+        "1": {
+          "warmup_ms": 9.851291,
+          "timings": {
+            "query_ms": {
+              "median": 56.4122,
+              "p95": 77.752
+            },
+            "encode_ms": {
+              "median": 15.6299,
+              "p95": 25.3763
+            },
+            "preview_ms": {
+              "median": 0.1808,
+              "p95": 0.2533
+            },
+            "unload_ms": {
+              "median": 0.0649,
+              "p95": 0.0798
+            },
+            "candidates": {
+              "median": 1587.5,
+              "p95": 1925
+            },
+            "bytes_read": {
+              "median": 3400.0,
+              "p95": 3529
+            }
+          },
+          "repeats": 1,
+          "turns": 116,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 131.675292,
+          "timings": {
+            "query_ms": {
+              "median": 59.9902,
+              "p95": 119.9038
+            },
+            "encode_ms": {
+              "median": 18.5721,
+              "p95": 53.0013
+            },
+            "preview_ms": {
+              "median": 0.1919,
+              "p95": 0.3186
+            },
+            "unload_ms": {
+              "median": 0.0729,
+              "p95": 0.2022
+            },
+            "candidates": {
+              "median": 1587.5,
+              "p95": 1925
+            },
+            "bytes_read": {
+              "median": 3400.0,
+              "p95": 3529
+            }
+          },
+          "repeats": 1,
+          "turns": 116,
+          "overlap": 115
+        },
+        "index_ms": 13854.471875,
+        "draft_ms": 4471.252
+      },
+      "final": {
+        "1": {
+          "warmup_ms": 10.036959,
+          "timings": {
+            "query_ms": {
+              "median": 63.4196,
+              "p95": 84.6265
+            },
+            "encode_ms": {
+              "median": 15.3615,
+              "p95": 22.4278
+            },
+            "preview_ms": {
+              "median": 0.1779,
+              "p95": 0.2454
+            },
+            "unload_ms": {
+              "median": 0.0672,
+              "p95": 0.0915
+            },
+            "candidates": {
+              "median": 1627.5,
+              "p95": 1965
+            },
+            "bytes_read": {
+              "median": 3452.5,
+              "p95": 3576
+            }
+          },
+          "repeats": 3,
+          "turns": 348,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 173.469209,
+          "timings": {
+            "query_ms": {
+              "median": 60.5199,
+              "p95": 79.4215
+            },
+            "encode_ms": {
+              "median": 15.1976,
+              "p95": 22.511
+            },
+            "preview_ms": {
+              "median": 0.1824,
+              "p95": 0.247
+            },
+            "unload_ms": {
+              "median": 0.0707,
+              "p95": 0.0994
+            },
+            "candidates": {
+              "median": 1627.5,
+              "p95": 1965
+            },
+            "bytes_read": {
+              "median": 3452.5,
+              "p95": 3576
+            }
+          },
+          "repeats": 3,
+          "turns": 348,
+          "overlap": 348
+        },
+        "index_ms": 14264.746084,
+        "draft_ms": 4587.10075
+      },
+      "latest": {
+        "1": {
+          "warmup_ms": 10.470584,
+          "timings": {
+            "query_ms": {
+              "median": 62.5529,
+              "p95": 82.212
+            },
+            "encode_ms": {
+              "median": 15.2918,
+              "p95": 22.1687
+            },
+            "preview_ms": {
+              "median": 0.1705,
+              "p95": 0.2273
+            },
+            "unload_ms": {
+              "median": 0.0632,
+              "p95": 0.0763
+            },
+            "candidates": {
+              "median": 1682.5,
+              "p95": 1975
+            },
+            "bytes_read": {
+              "median": 3452.5,
+              "p95": 3576
+            }
+          },
+          "repeats": 3,
+          "turns": 348,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 111.920459,
+          "timings": {
+            "query_ms": {
+              "median": 58.2391,
+              "p95": 76.2956
+            },
+            "encode_ms": {
+              "median": 15.3577,
+              "p95": 22.2977
+            },
+            "preview_ms": {
+              "median": 0.1673,
+              "p95": 0.2162
+            },
+            "unload_ms": {
+              "median": 0.0639,
+              "p95": 0.0748
+            },
+            "candidates": {
+              "median": 1682.5,
+              "p95": 1975
+            },
+            "bytes_read": {
+              "median": 3452.5,
+              "p95": 3576
+            }
+          },
+          "repeats": 3,
+          "turns": 348,
+          "overlap": 348
+        },
+        "index_ms": 14472.948625,
+        "draft_ms": 4570.827125
+      },
+      "current": {
+        "1": {
+          "warmup_ms": 10.837666,
+          "timings": {
+            "query_ms": {
+              "median": 65.7292,
+              "p95": 84.101
+            },
+            "encode_ms": {
+              "median": 16.6284,
+              "p95": 23.0464
+            },
+            "preview_ms": {
+              "median": 0.1826,
+              "p95": 0.2458
+            },
+            "unload_ms": {
+              "median": 0.0641,
+              "p95": 0.0788
+            },
+            "candidates": {
+              "median": 1650.0,
+              "p95": 1962
+            },
+            "bytes_read": {
+              "median": 3454.0,
+              "p95": 3575
+            }
+          },
+          "repeats": 3,
+          "turns": 480,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 109.207208,
+          "timings": {
+            "query_ms": {
+              "median": 63.0816,
+              "p95": 80.2619
+            },
+            "encode_ms": {
+              "median": 16.4352,
+              "p95": 22.3686
+            },
+            "preview_ms": {
+              "median": 0.183,
+              "p95": 0.2415
+            },
+            "unload_ms": {
+              "median": 0.0659,
+              "p95": 0.0857
+            },
+            "candidates": {
+              "median": 1650.0,
+              "p95": 1962
+            },
+            "bytes_read": {
+              "median": 3454.0,
+              "p95": 3575
+            }
+          },
+          "repeats": 3,
+          "turns": 480,
+          "overlap": 480
+        },
+        "index_ms": 14494.738916,
+        "draft_ms": 4550.912375
+      }
+    },
+    "ranks": {
+      "baseline": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 2,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 3,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 0,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 0,
+        "reading_month_end": 0,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 0,
+        "garden_link_check": 0,
+        "birds_link_departure": 0,
+        "printing_link_replacement": 0,
+        "clay_link_departure": 0,
+        "cycle_link_check": 0,
+        "storage_round": 0,
+        "rehearsal_round": 4,
+        "clay_round": 0,
+        "reading_round": 0,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 0,
+        "a_link_02": 0,
+        "a_link_03": 0,
+        "a_link_04": 0,
+        "a_link_05": 0,
+        "a_link_06": 0,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 2,
+        "a_multi_02": 1,
+        "a_link_07": 0,
+        "a_link_08": 0,
+        "a_link_09": 0,
+        "a_link_10": 0,
+        "a_link_11": 0,
+        "a_link_12": 0,
+        "a_date_02": 6,
+        "a_correct_02": 1,
+        "a_multi_03": 1,
+        "a_multi_04": 1,
+        "a_link_13": 0,
+        "a_link_14": 0,
+        "a_link_15": 0,
+        "a_link_16": 0,
+        "a_link_17": 0,
+        "a_link_18": 0,
+        "a_date_03": 1,
+        "a_correct_03": 5,
+        "a_multi_05": 1,
+        "a_multi_06": 0,
+        "b_01": 0,
+        "b_02": 0,
+        "b_03": 5,
+        "b_04": 0,
+        "b_05": 0,
+        "b_06": 0,
+        "b_07": 0,
+        "b_08": 0,
+        "b_09": 4,
+        "b_10": 0,
+        "b_11": 1,
+        "b_12": 0,
+        "b_13": 0,
+        "b_14": 0,
+        "b_15": 0,
+        "b_16": 6,
+        "b_17": 0,
+        "b_18": 1,
+        "b_19": 0,
+        "b_20": 0,
+        "b_21": 0,
+        "b_22": 0,
+        "b_23": 0,
+        "b_24": 0,
+        "b_25": 0,
+        "b_26": 0,
+        "b_27": 0,
+        "b_28": 0,
+        "b_29": 0,
+        "b_30": 0
+      },
+      "final": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 1,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 3,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 4,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 1,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 1,
+        "garden_link_check": 1,
+        "birds_link_departure": 1,
+        "printing_link_replacement": 1,
+        "clay_link_departure": 4,
+        "cycle_link_check": 1,
+        "storage_round": 1,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 0,
+        "a_link_02": 1,
+        "a_link_03": 4,
+        "a_link_04": 1,
+        "a_link_05": 5,
+        "a_link_06": 0,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "a_link_07": 0,
+        "a_link_08": 5,
+        "a_link_09": 4,
+        "a_link_10": 4,
+        "a_link_11": 0,
+        "a_link_12": 0,
+        "a_date_02": 1,
+        "a_correct_02": 1,
+        "a_multi_03": 1,
+        "a_multi_04": 1,
+        "a_link_13": 0,
+        "a_link_14": 1,
+        "a_link_15": 5,
+        "a_link_16": 6,
+        "a_link_17": 0,
+        "a_link_18": 0,
+        "a_date_03": 1,
+        "a_correct_03": 1,
+        "a_multi_05": 1,
+        "a_multi_06": 2,
+        "b_01": 1,
+        "b_02": 0,
+        "b_03": 5,
+        "b_04": 1,
+        "b_05": 0,
+        "b_06": 0,
+        "b_07": 0,
+        "b_08": 2,
+        "b_09": 4,
+        "b_10": 0,
+        "b_11": 1,
+        "b_12": 0,
+        "b_13": 0,
+        "b_14": 1,
+        "b_15": 0,
+        "b_16": 1,
+        "b_17": 0,
+        "b_18": 1,
+        "b_19": 0,
+        "b_20": 0,
+        "b_21": 1,
+        "b_22": 0,
+        "b_23": 0,
+        "b_24": 0,
+        "b_25": 0,
+        "b_26": 0,
+        "b_27": 0,
+        "b_28": 1,
+        "b_29": 1,
+        "b_30": 4
+      },
+      "latest": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 1,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 3,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 4,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 1,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 1,
+        "garden_link_check": 1,
+        "birds_link_departure": 1,
+        "printing_link_replacement": 1,
+        "clay_link_departure": 4,
+        "cycle_link_check": 1,
+        "storage_round": 1,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 0,
+        "a_link_02": 1,
+        "a_link_03": 4,
+        "a_link_04": 1,
+        "a_link_05": 5,
+        "a_link_06": 0,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "a_link_07": 0,
+        "a_link_08": 5,
+        "a_link_09": 4,
+        "a_link_10": 4,
+        "a_link_11": 1,
+        "a_link_12": 0,
+        "a_date_02": 1,
+        "a_correct_02": 1,
+        "a_multi_03": 1,
+        "a_multi_04": 1,
+        "a_link_13": 0,
+        "a_link_14": 1,
+        "a_link_15": 5,
+        "a_link_16": 6,
+        "a_link_17": 1,
+        "a_link_18": 0,
+        "a_date_03": 1,
+        "a_correct_03": 1,
+        "a_multi_05": 1,
+        "a_multi_06": 2,
+        "b_01": 1,
+        "b_02": 1,
+        "b_03": 5,
+        "b_04": 1,
+        "b_05": 1,
+        "b_06": 2,
+        "b_07": 0,
+        "b_08": 1,
+        "b_09": 1,
+        "b_10": 1,
+        "b_11": 1,
+        "b_12": 1,
+        "b_13": 2,
+        "b_14": 1,
+        "b_15": 4,
+        "b_16": 1,
+        "b_17": 1,
+        "b_18": 1,
+        "b_19": 1,
+        "b_20": 1,
+        "b_21": 1,
+        "b_22": 1,
+        "b_23": 1,
+        "b_24": 1,
+        "b_25": 0,
+        "b_26": 0,
+        "b_27": 4,
+        "b_28": 1,
+        "b_29": 1,
+        "b_30": 4
+      },
+      "current": {
+        "current_revision": 1,
+        "same_name_event": 1,
+        "literal_anchor": 1,
+        "paraphrase": 1,
+        "source_date": 1,
+        "mixed_code": 1,
+        "code_middle": 1,
+        "code_tail": 1,
+        "revision_hall": 1,
+        "sample_cover_weekend": 1,
+        "sample_cover_autumn": 2,
+        "watch_parts": 1,
+        "boat_gear": 1,
+        "pitch_gauge": 1,
+        "inventory_harbor": 1,
+        "inventory_gallery": 1,
+        "inventory_garden": 1,
+        "inventory_tea_room": 1,
+        "inventory_book_club": 1,
+        "inventory_printmaking": 1,
+        "inventory_greening": 1,
+        "register_garden": 1,
+        "carried_workshop": 1,
+        "resize_harbor": 1,
+        "ceramics_size": 1,
+        "window_harbor": 1,
+        "contact_surface": 1,
+        "birdwatching_reworded": 1,
+        "rehearsal_window": 1,
+        "birdwatching_device": 1,
+        "receipt_carried": 1,
+        "receipt_window": 1,
+        "garden_reconcile": 1,
+        "clay_reconcile": 1,
+        "cycle_rain_kit": 3,
+        "storage_glass_ruler": 1,
+        "birds_card_holder": 1,
+        "reading_pad": 4,
+        "cycle_hall": 1,
+        "printing_three_days_ago": 1,
+        "reading_month_end": 1,
+        "printing_rephrased": 1,
+        "rehearsal_sept_end": 1,
+        "garden_link_check": 1,
+        "birds_link_departure": 1,
+        "printing_link_replacement": 1,
+        "clay_link_departure": 4,
+        "cycle_link_check": 1,
+        "storage_round": 1,
+        "rehearsal_round": 1,
+        "clay_round": 1,
+        "reading_round": 1,
+        "cycle_receipt": 1,
+        "printing_receipt": 1,
+        "clay_receipt": 1,
+        "garden_receipt": 1,
+        "a_link_01": 0,
+        "a_link_02": 1,
+        "a_link_03": 4,
+        "a_link_04": 1,
+        "a_link_05": 5,
+        "a_link_06": 0,
+        "a_date_01": 1,
+        "a_correct_01": 1,
+        "a_multi_01": 1,
+        "a_multi_02": 1,
+        "a_link_07": 0,
+        "a_link_08": 5,
+        "a_link_09": 4,
+        "a_link_10": 4,
+        "a_link_11": 1,
+        "a_link_12": 0,
+        "a_date_02": 1,
+        "a_correct_02": 1,
+        "a_multi_03": 1,
+        "a_multi_04": 1,
+        "a_link_13": 0,
+        "a_link_14": 1,
+        "a_link_15": 5,
+        "a_link_16": 6,
+        "a_link_17": 1,
+        "a_link_18": 0,
+        "a_date_03": 1,
+        "a_correct_03": 1,
+        "a_multi_05": 1,
+        "a_multi_06": 2,
+        "b_01": 1,
+        "b_02": 1,
+        "b_03": 5,
+        "b_04": 1,
+        "b_05": 1,
+        "b_06": 2,
+        "b_07": 0,
+        "b_08": 1,
+        "b_09": 1,
+        "b_10": 1,
+        "b_11": 1,
+        "b_12": 1,
+        "b_13": 2,
+        "b_14": 1,
+        "b_15": 4,
+        "b_16": 1,
+        "b_17": 1,
+        "b_18": 1,
+        "b_19": 1,
+        "b_20": 1,
+        "b_21": 1,
+        "b_22": 1,
+        "b_23": 1,
+        "b_24": 1,
+        "b_25": 0,
+        "b_26": 0,
+        "b_27": 4,
+        "b_28": 1,
+        "b_29": 1,
+        "b_30": 4
+      }
+    },
+    "ab_by_family": {
+      "latest_user": {
+        "first": {
+          "n": 8,
+          "before": [
+            2,
+            4
+          ],
+          "after": [
+            3,
+            4
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "b_07",
+            "b_13",
+            "b_19",
+            "b_23"
+          ]
+        },
+        "now": {
+          "n": 8,
+          "before": [
+            2,
+            4
+          ],
+          "after": [
+            5,
+            7
+          ],
+          "gained": [
+            "b_13",
+            "b_19",
+            "b_23"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "b_07"
+          ]
+        }
+      },
+      "linked_clues": {
+        "first": {
+          "n": 24,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            5,
+            13
+          ],
+          "gained": [
+            "a_link_02",
+            "a_link_03",
+            "a_link_04",
+            "a_link_05",
+            "a_link_08",
+            "a_link_09",
+            "a_link_10",
+            "a_link_14",
+            "a_link_15",
+            "a_link_16",
+            "b_28",
+            "b_29",
+            "b_30"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "a_link_01",
+            "a_link_06",
+            "a_link_07",
+            "a_link_11",
+            "a_link_12",
+            "a_link_13",
+            "a_link_17",
+            "a_link_18",
+            "b_25",
+            "b_26",
+            "b_27"
+          ]
+        },
+        "now": {
+          "n": 24,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            7,
+            16
+          ],
+          "gained": [
+            "a_link_02",
+            "a_link_03",
+            "a_link_04",
+            "a_link_05",
+            "a_link_08",
+            "a_link_09",
+            "a_link_10",
+            "a_link_11",
+            "a_link_14",
+            "a_link_15",
+            "a_link_16",
+            "a_link_17",
+            "b_27",
+            "b_28",
+            "b_29",
+            "b_30"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "a_link_01",
+            "a_link_06",
+            "a_link_07",
+            "a_link_12",
+            "a_link_13",
+            "a_link_18",
+            "b_25",
+            "b_26"
+          ]
+        }
+      },
+      "multi_clue": {
+        "first": {
+          "n": 6,
+          "before": [
+            4,
+            5
+          ],
+          "after": [
+            5,
+            6
+          ],
+          "gained": [
+            "a_multi_06"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        },
+        "now": {
+          "n": 6,
+          "before": [
+            4,
+            5
+          ],
+          "after": [
+            5,
+            6
+          ],
+          "gained": [
+            "a_multi_06"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "same_name": {
+        "first": {
+          "n": 3,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "gained": [],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "b_06",
+            "b_12",
+            "b_22"
+          ]
+        },
+        "now": {
+          "n": 3,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            2,
+            3
+          ],
+          "gained": [
+            "b_06",
+            "b_12",
+            "b_22"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "source_date": {
+        "first": {
+          "n": 19,
+          "before": [
+            4,
+            7
+          ],
+          "after": [
+            10,
+            12
+          ],
+          "gained": [
+            "b_01",
+            "b_04",
+            "b_08",
+            "b_14",
+            "b_21"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "b_02",
+            "b_05",
+            "b_10",
+            "b_15",
+            "b_17",
+            "b_20",
+            "b_24"
+          ]
+        },
+        "now": {
+          "n": 19,
+          "before": [
+            4,
+            7
+          ],
+          "after": [
+            18,
+            19
+          ],
+          "gained": [
+            "b_01",
+            "b_02",
+            "b_04",
+            "b_05",
+            "b_08",
+            "b_10",
+            "b_14",
+            "b_15",
+            "b_17",
+            "b_20",
+            "b_21",
+            "b_24"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      }
+    },
+    "c": {
+      "n": 24,
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        8,
+        9
+      ],
+      "gained": [
+        "c_link_10",
+        "c_date_01",
+        "c_date_02",
+        "c_date_03",
+        "c_date_04",
+        "c_date_05",
+        "c_date_06",
+        "c_date_07",
+        "c_date_08"
+      ],
+      "lost": [],
+      "demoted": [],
+      "misses": [
+        "c_link_01",
+        "c_link_02",
+        "c_link_03",
+        "c_link_04",
+        "c_link_05",
+        "c_link_06",
+        "c_link_07",
+        "c_link_08",
+        "c_link_09",
+        "c_link_11",
+        "c_link_12",
+        "c_link_13",
+        "c_link_14",
+        "c_link_15",
+        "c_link_16"
+      ],
+      "by_category": {
+        "linked_clues": {
+          "n": 16,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "gained": [
+            "c_link_10"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "c_link_01",
+            "c_link_02",
+            "c_link_03",
+            "c_link_04",
+            "c_link_05",
+            "c_link_06",
+            "c_link_07",
+            "c_link_08",
+            "c_link_09",
+            "c_link_11",
+            "c_link_12",
+            "c_link_13",
+            "c_link_14",
+            "c_link_15",
+            "c_link_16"
+          ]
+        },
+        "source_date": {
+          "n": 8,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            7,
+            8
+          ],
+          "gained": [
+            "c_date_01",
+            "c_date_02",
+            "c_date_03",
+            "c_date_04",
+            "c_date_05",
+            "c_date_06",
+            "c_date_07",
+            "c_date_08"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "old": {
+        "c_link_01": 0,
+        "c_link_02": 0,
+        "c_link_03": 0,
+        "c_link_04": 0,
+        "c_link_05": 0,
+        "c_link_06": 0,
+        "c_link_07": 0,
+        "c_link_08": 0,
+        "c_link_09": 0,
+        "c_link_10": 0,
+        "c_link_11": 0,
+        "c_link_12": 0,
+        "c_link_13": 0,
+        "c_link_14": 0,
+        "c_link_15": 0,
+        "c_link_16": 0,
+        "c_date_01": 0,
+        "c_date_02": 0,
+        "c_date_03": 0,
+        "c_date_04": 0,
+        "c_date_05": 0,
+        "c_date_06": 0,
+        "c_date_07": 0,
+        "c_date_08": 0
+      },
+      "current": {
+        "c_link_01": 0,
+        "c_link_02": 0,
+        "c_link_03": 0,
+        "c_link_04": 0,
+        "c_link_05": 0,
+        "c_link_06": 0,
+        "c_link_07": 0,
+        "c_link_08": 0,
+        "c_link_09": 0,
+        "c_link_10": 1,
+        "c_link_11": 0,
+        "c_link_12": 0,
+        "c_link_13": 0,
+        "c_link_14": 0,
+        "c_link_15": 0,
+        "c_link_16": 0,
+        "c_date_01": 1,
+        "c_date_02": 1,
+        "c_date_03": 2,
+        "c_date_04": 1,
+        "c_date_05": 1,
+        "c_date_06": 1,
+        "c_date_07": 1,
+        "c_date_08": 1
+      }
+    },
+    "c_current": {
+      "n": 24,
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        21,
+        23
+      ],
+      "gained": [
+        "c_link_01",
+        "c_link_02",
+        "c_link_03",
+        "c_link_04",
+        "c_link_05",
+        "c_link_06",
+        "c_link_07",
+        "c_link_08",
+        "c_link_09",
+        "c_link_10",
+        "c_link_11",
+        "c_link_13",
+        "c_link_14",
+        "c_link_15",
+        "c_link_16",
+        "c_date_01",
+        "c_date_02",
+        "c_date_03",
+        "c_date_04",
+        "c_date_05",
+        "c_date_06",
+        "c_date_07",
+        "c_date_08"
+      ],
+      "lost": [],
+      "demoted": [],
+      "misses": [
+        "c_link_12"
+      ],
+      "by_category": {
+        "linked_clues": {
+          "n": 16,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            14,
+            15
+          ],
+          "gained": [
+            "c_link_01",
+            "c_link_02",
+            "c_link_03",
+            "c_link_04",
+            "c_link_05",
+            "c_link_06",
+            "c_link_07",
+            "c_link_08",
+            "c_link_09",
+            "c_link_10",
+            "c_link_11",
+            "c_link_13",
+            "c_link_14",
+            "c_link_15",
+            "c_link_16"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "c_link_12"
+          ]
+        },
+        "source_date": {
+          "n": 8,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            7,
+            8
+          ],
+          "gained": [
+            "c_date_01",
+            "c_date_02",
+            "c_date_03",
+            "c_date_04",
+            "c_date_05",
+            "c_date_06",
+            "c_date_07",
+            "c_date_08"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": []
+        }
+      },
+      "old": {
+        "c_link_01": 0,
+        "c_link_02": 0,
+        "c_link_03": 0,
+        "c_link_04": 0,
+        "c_link_05": 0,
+        "c_link_06": 0,
+        "c_link_07": 0,
+        "c_link_08": 0,
+        "c_link_09": 0,
+        "c_link_10": 0,
+        "c_link_11": 0,
+        "c_link_12": 0,
+        "c_link_13": 0,
+        "c_link_14": 0,
+        "c_link_15": 0,
+        "c_link_16": 0,
+        "c_date_01": 0,
+        "c_date_02": 0,
+        "c_date_03": 0,
+        "c_date_04": 0,
+        "c_date_05": 0,
+        "c_date_06": 0,
+        "c_date_07": 0,
+        "c_date_08": 0
+      },
+      "current": {
+        "c_link_01": 1,
+        "c_link_02": 1,
+        "c_link_03": 1,
+        "c_link_04": 1,
+        "c_link_05": 1,
+        "c_link_06": 1,
+        "c_link_07": 1,
+        "c_link_08": 1,
+        "c_link_09": 1,
+        "c_link_10": 1,
+        "c_link_11": 1,
+        "c_link_12": 0,
+        "c_link_13": 1,
+        "c_link_14": 1,
+        "c_link_15": 4,
+        "c_link_16": 1,
+        "c_date_01": 1,
+        "c_date_02": 1,
+        "c_date_03": 2,
+        "c_date_04": 1,
+        "c_date_05": 1,
+        "c_date_06": 1,
+        "c_date_07": 1,
+        "c_date_08": 1
+      }
+    },
+    "d_current": {
+      "n": 20,
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        15,
+        16
+      ],
+      "gained": [
+        "d_link_02",
+        "d_link_03",
+        "d_link_05",
+        "d_link_06",
+        "d_link_08",
+        "d_link_09",
+        "d_link_10",
+        "d_link_11",
+        "d_link_12",
+        "d_link_13",
+        "d_link_14",
+        "d_link_15",
+        "d_link_16",
+        "d_link_17",
+        "d_link_19",
+        "d_link_20"
+      ],
+      "lost": [],
+      "demoted": [],
+      "misses": [
+        "d_link_01",
+        "d_link_04",
+        "d_link_07",
+        "d_link_18"
+      ],
+      "by_category": {
+        "cross_month_link": {
+          "n": 10,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            7,
+            7
+          ],
+          "gained": [
+            "d_link_02",
+            "d_link_03",
+            "d_link_05",
+            "d_link_06",
+            "d_link_08",
+            "d_link_09",
+            "d_link_10"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "d_link_01",
+            "d_link_04",
+            "d_link_07"
+          ]
+        },
+        "linked_clues": {
+          "n": 10,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            8,
+            9
+          ],
+          "gained": [
+            "d_link_11",
+            "d_link_12",
+            "d_link_13",
+            "d_link_14",
+            "d_link_15",
+            "d_link_16",
+            "d_link_17",
+            "d_link_19",
+            "d_link_20"
+          ],
+          "lost": [],
+          "demoted": [],
+          "misses": [
+            "d_link_18"
+          ]
+        }
+      },
+      "old": {
+        "d_link_01": 0,
+        "d_link_02": 0,
+        "d_link_03": 0,
+        "d_link_04": 0,
+        "d_link_05": 0,
+        "d_link_06": 0,
+        "d_link_07": 0,
+        "d_link_08": 0,
+        "d_link_09": 0,
+        "d_link_10": 0,
+        "d_link_11": 0,
+        "d_link_12": 0,
+        "d_link_13": 0,
+        "d_link_14": 0,
+        "d_link_15": 0,
+        "d_link_16": 0,
+        "d_link_17": 0,
+        "d_link_18": 0,
+        "d_link_19": 0,
+        "d_link_20": 0
+      },
+      "current": {
+        "d_link_01": 0,
+        "d_link_02": 1,
+        "d_link_03": 1,
+        "d_link_04": 0,
+        "d_link_05": 1,
+        "d_link_06": 1,
+        "d_link_07": 0,
+        "d_link_08": 1,
+        "d_link_09": 1,
+        "d_link_10": 1,
+        "d_link_11": 1,
+        "d_link_12": 1,
+        "d_link_13": 1,
+        "d_link_14": 1,
+        "d_link_15": 1,
+        "d_link_16": 4,
+        "d_link_17": 1,
+        "d_link_18": 0,
+        "d_link_19": 1,
+        "d_link_20": 1
+      }
+    },
+    "edges_control": {
+      "n": 100000,
+      "count": 12,
+      "before": 0,
+      "after": 12,
+      "weight_positive": 12,
+      "denied_gain": 0,
+      "order_changes_between_process_counts": 0
+    },
+    "input_files": {
+      "fresh": "8619882ac3d49160eec350babf81c7cdd65f42dbad4755977281f03f6b161355",
+      "second": "786a1cc05ddbc70885dfd3d8f601b402d80847f1e492f656ba785876a767ef80",
+      "a": "65ba5137674962faa22be1ed4a4814c49ced5d1202311cd486d83b9e3815dadc",
+      "b": "03de6e5f4d1331218a5d3853545926afb4bfd3cbcfa1c39efa662c3bd166225c",
+      "c": "6953be9922e1bed7c99790779e414b5a51535b14d9980f894767bc56e04dbdf3",
+      "d": "c20b75f2e8ad9d15d50b088c62c727e7171c458bb52dabac1996920251e76279"
+    },
+    "paired_ms": {
+      "baseline": {
+        "1": {
+          "56": [
+            52.505,
+            75.859
+          ],
+          "56ab": [
+            56.412,
+            77.752
+          ]
+        },
+        "4": {
+          "56": [
+            69.157,
+            145.519
+          ],
+          "56ab": [
+            59.99,
+            119.904
+          ]
+        }
+      },
+      "verified": {
+        "1": {
+          "56": [
+            59.106,
+            79.103
+          ],
+          "56ab": [
+            62.213,
+            81.979
+          ]
+        },
+        "4": {
+          "56": [
+            55.561,
+            75.455
+          ],
+          "56ab": [
+            59.307,
+            76.864
+          ]
+        }
+      }
+    },
+    "sequential_160": {
+      "prev": {
+        "1": {
+          "warmup_ms": 94.888083,
+          "timings": {
+            "query_ms": {
+              "median": 59.4707,
+              "p95": 84.609
+            },
+            "encode_ms": {
+              "median": 16.3869,
+              "p95": 22.507
+            },
+            "preview_ms": {
+              "median": 0.1864,
+              "p95": 0.2531
+            },
+            "unload_ms": {
+              "median": 0.0606,
+              "p95": 0.078
+            },
+            "candidates": {
+              "median": 1670.0,
+              "p95": 1910
+            },
+            "bytes_read": {
+              "median": 3424.0,
+              "p95": 3533
+            }
+          },
+          "repeats": 2,
+          "turns": 320,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 148.993542,
+          "timings": {
+            "query_ms": {
+              "median": 55.8735,
+              "p95": 80.151
+            },
+            "encode_ms": {
+              "median": 16.1842,
+              "p95": 22.5553
+            },
+            "preview_ms": {
+              "median": 0.1853,
+              "p95": 0.2545
+            },
+            "unload_ms": {
+              "median": 0.0613,
+              "p95": 0.0731
+            },
+            "candidates": {
+              "median": 1670.0,
+              "p95": 1910
+            },
+            "bytes_read": {
+              "median": 3424.0,
+              "p95": 3533
+            }
+          },
+          "repeats": 2,
+          "turns": 320,
+          "overlap": 320
+        },
+        "draft_ms": 4464.98175,
+        "index_ms": 12015.826792
+      },
+      "current": {
+        "1": {
+          "warmup_ms": 93.458875,
+          "timings": {
+            "query_ms": {
+              "median": 67.0621,
+              "p95": 85.8201
+            },
+            "encode_ms": {
+              "median": 16.2219,
+              "p95": 22.1797
+            },
+            "preview_ms": {
+              "median": 0.1852,
+              "p95": 0.2482
+            },
+            "unload_ms": {
+              "median": 0.0677,
+              "p95": 0.0839
+            },
+            "candidates": {
+              "median": 1650.0,
+              "p95": 1962
+            },
+            "bytes_read": {
+              "median": 3454.0,
+              "p95": 3575
+            }
+          },
+          "repeats": 2,
+          "turns": 320,
+          "overlap": 0
+        },
+        "4": {
+          "warmup_ms": 168.188458,
+          "timings": {
+            "query_ms": {
+              "median": 64.5291,
+              "p95": 82.1263
+            },
+            "encode_ms": {
+              "median": 16.207,
+              "p95": 22.0903
+            },
+            "preview_ms": {
+              "median": 0.1879,
+              "p95": 0.2482
+            },
+            "unload_ms": {
+              "median": 0.0688,
+              "p95": 0.0897
+            },
+            "candidates": {
+              "median": 1650.0,
+              "p95": 1962
+            },
+            "bytes_read": {
+              "median": 3454.0,
+              "p95": 3575
+            }
+          },
+          "repeats": 2,
+          "turns": 320,
+          "overlap": 320
+        },
+        "draft_ms": 4469.121583,
+        "index_ms": 13966.358667
+      }
+    }
+  }
+}

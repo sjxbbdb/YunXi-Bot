@@ -2,9 +2,11 @@
 
 2027-01-02 · [设计指南](../../../docs/立体加权图并行检索指南.md) · [开发记录](https://github.com/sjxbbdb/YunXi/blob/main/docs/architecture/history.md)
 
-**当前结果**　[中文语义、月份、加权关联和动态装卸](retrieval.md) · [三档回放与逐题排名](retrieval-results.json)
+**当前结果**　[跨记录查找原话](convergence.md) · [逐题名次与计时](convergence-results.json)
 
-十万条候选检索中位用时为单进程 54.74 毫秒、四进程 51.41 毫秒。56 道正例中 44 道进入前六，独立第二批 12/24。正式授权、引用和聊天回复另计。
+十万条合成库的最后 20 道新题要求从两条线索找到同场第三条原话。15 道首位命中，16 道进入前六，旧版为 0 道。原有 56 题从 44 道进前六提高到 56 道。预取只用于候选，安装版保持原有核验与排序。
+
+[前次语义、月份、加权关联和动态装卸](retrieval.md) · [前次回放与逐题排名](retrieval-results.json)
 
 ## 早期编号实验
 

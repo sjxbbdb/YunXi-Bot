@@ -2,7 +2,7 @@
 
 # YunXi Bot
 
-[三档检索实测](memory-unified/lab/parallel/retrieval.md) · [立体加权图并行检索指南](docs/立体加权图并行检索指南.md) · [云熙开发与验收记录](https://github.com/sjxbbdb/YunXi/blob/main/docs/architecture/history.md)
+[跨记录检索实测](memory-unified/lab/parallel/convergence.md) · [立体加权图并行检索指南](docs/立体加权图并行检索指南.md) · [云熙开发与验收记录](https://github.com/sjxbbdb/YunXi/blob/main/docs/architecture/history.md)
 
 [云熙总库](https://github.com/sjxbbdb/YunXi) · [全部子项目](https://github.com/sjxbbdb/YunXi#全部子项目) · [DSH 插件](https://github.com/sjxbbdb/YunXi/tree/main/repos/YunXi-Bot/native/dsh-yunxi) · [整合版记忆系统](memory-unified/README.md) · [独立记忆系统](memory-lab/README.md) · [记忆检索与流式回复实验](memory-lab/experiments/stream-review/README.md)
 

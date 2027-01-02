@@ -1,6 +1,6 @@
 # 云熙整合版记忆系统
 
-[三档检索实测](lab/parallel/retrieval.md) · [立体加权图并行检索指南](../docs/立体加权图并行检索指南.md) · [并行检索实验](lab/parallel/README.md) · [开发与验收记录](https://github.com/sjxbbdb/YunXi/blob/main/docs/architecture/history.md)
+[跨记录检索实测](lab/parallel/convergence.md) · [立体加权图并行检索指南](../docs/立体加权图并行检索指南.md) · [并行检索实验](lab/parallel/README.md) · [开发与验收记录](https://github.com/sjxbbdb/YunXi/blob/main/docs/architecture/history.md)
 
 这是一个能独立运行的 macOS 对话实验。可以在同一窗口保存事实、追问原话、改正旧值、限制主动提及、恢复或撤回记录。窗口使用独立的本地库，日用 Bot、DSH 服务和个人库都保持原状。
 
