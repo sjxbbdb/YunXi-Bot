@@ -1,0 +1,1259 @@
+diff --git a/daily.py b/daily.py
+index b324ff0ffa14352bda13d6e8655726fb678443b7..d6d9db660a9da0a1146e285d4126045bd435d9e5 100644
+--- a/daily.py
++++ b/daily.py
+@@ -291,8 +291,10 @@ class Daily(Session):
+             fresh = (stat.S_ISREG(metadata.st_mode) and metadata.st_uid == os.getuid()
+                      and metadata.st_nlink == 1)
+-        memory = Integrated('daily', root=root, create=fresh)
++        # Daily has its own idle review. Materialize the legacy summary when requested.
++        memory = Integrated('daily', root=root, create=fresh, background_summary=False)
+         super().__init__('daily', 'offline', memory=memory)
+         from live_activation import WorkingGraph
+-        self.mem.working = WorkingGraph(memory)
++        self.mem.working = WorkingGraph(memory, preview=True)
++        self.mem.on_change = self._memory_changed
+         self.window = Window()
+         self.topics = TopicTrace()
+@@ -333,14 +335,19 @@ class Daily(Session):
+
+         self.dreams = Dreams(self.mem, model, allowed, busy=occupied, **timing)
+-        self.mem.on_change = self.dreams.changed
+         self.shown_dreams = {}
+
++    def _memory_changed(self):
++        self.mem.working.preview.changed()
++        if self.dreams is not None:
++            self.dreams.changed()
++
+     def close(self):
++        self.mem.on_change = None
+         if self.dreams is not None:
+-            self.mem.on_change = None
+             self.dreams.close()
+         self.window.clear()
+         self.topics.clear()
+         try:
++            self.mem.working.preview.close()
+             self.mem.working.invalidate()
+         finally:
+@@ -957,4 +964,22 @@ class Daily(Session):
+             return result
+
++    def _warm(self, sid, previous, text):
++        work = self.mem.working
++        require(work is not None and not previous and type(text) is str, 'invalid warm scope')
++        if (not text or len(text)>480 or reconstruction.recognizes(text) or dream_control(text) or _NO_RECALL.search(text) or declines_history(text) or declines_lookup(text)
++                or restricted_source(text) or PRIVATE.search(text) or LOCAL_ONLY.search(text)
++                or (self.router_step is None and SMALL_TALK.fullmatch(text))
++                # Preview may abstain on a standalone reading. Only submit
++                # has the verified preceding display receipt and can decide.
++                or (self.router_step is None and self.demand_review and independent(text, continued=False))
++                or NO.search(text) or DANGER.search(text) or reject(text)):
++            work.cancel(sid)
++        else:
++            work.warm(sid, text)
++        # The native host checks the shape and discards a preview receipt's guard.
++        # This token cannot validate a chat, approval card, or previous display.
++        return dict(ok=True, mode='warm', route='warm', guard=digest([sid, self.mem.book, 'draft']),
++                    evidence=None, reply='', pending=None, calls=0, degraded=False)
++
+     def _handle(self, req, *, router=False):
+         self.calls = []
+@@ -969,4 +994,6 @@ class Daily(Session):
+             extra_fields = {'previous'} if op == 'chat' and 'previous' in req else set()
+             require(op in FIELDS and set(req) == {'op', 'session'} | FIELDS[op] | extra_fields, 'invalid fields')
++            if op == 'warm':
++                return self._warm(sid, previous, req['text'])
+             initial = self.mem.data('activation-view') if op == 'approve' else None
+             before = self.fingerprint(sid, initial)
+@@ -975,5 +1002,5 @@ class Daily(Session):
+                 if not isinstance(req['text'],str) or not self.safe_turn(req['text']):
+                     self.window.clear()
+-            elif op not in ('warm', 'validate'):
++            elif op != 'validate':
+                 self.window.clear()
+                 self.topics.clear()
+@@ -981,4 +1008,6 @@ class Daily(Session):
+             if work is not None:
+                 work.ensure(sid, before)
++                if op in ('chat', 'quiet'):
++                    work.preview.submit(req['text'] if op == 'chat' else '')
+             self.inflight = (sid, before)
+             self.hosted = router and op=='chat' and getattr(self,'host_reads',False)
+@@ -998,19 +1027,4 @@ class Daily(Session):
+                 result = self.result('', 'ready')
+                 mode = 'ready'
+-            elif op == 'warm':
+-                text = req['text']
+-                require(work is not None and not previous and type(text) is str, 'invalid warm scope')
+-                if (not text or len(text)>480 or reconstruction.recognizes(text) or dream_control(text) or _NO_RECALL.search(text) or declines_history(text) or declines_lookup(text)
+-                        or restricted_source(text) or PRIVATE.search(text) or LOCAL_ONLY.search(text)
+-                        or (self.router_step is None and SMALL_TALK.fullmatch(text))
+-                        # Preview may abstain on a standalone reading. Only submit
+-                        # has the verified preceding display receipt and can decide.
+-                        or (self.router_step is None and self.demand_review and independent(text, continued=False))
+-                        or NO.search(text) or DANGER.search(text) or reject(text)):
+-                    work.cancel()
+-                else:
+-                    work.warm(text)
+-                result = self.result('', 'warm')
+-                mode = 'warm'
+             elif op == 'validate':
+                 require(isinstance(req['guard'], str) and secrets.compare_digest(req['guard'], before),
+diff --git a/draft_warmup.py b/draft_warmup.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1b0961a2d97f00aa88624c5a2eacf41184e64ac
+--- /dev/null
++++ b/draft_warmup.py
+@@ -0,0 +1,288 @@
++"""Background preparation and bounded, non-authoritative draft selection."""
++from dataclasses import dataclass
++from datetime import datetime
++import math
++import os
++import stat
++from threading import Condition, Thread
++from time import monotonic, time
++
++from activation import Draft, Index, month_hint
++from context import Stale, require
++from engine import stamp
++from plan import stored_fact_blocked
++
++
++class DraftIndex:
++    """Keep postings and source pointers after the authorized text is discarded."""
++
++    def __init__(self, rows, revision):
++        self.index = Index((row for row in rows if not stored_fact_blocked(row['text'])), revision)
++        self.months = {}
++        for node, month in enumerate(self.index.months):
++            matches = self.months.setdefault(month, [])
++            if len(matches) < 2:
++                matches.append(self.index.ids[node])
++
++    def new_draft(self):
++        return Draft(self.index)
++
++    def select(self, draft, seq, text, at, now):
++        result = draft.event(seq, 'preview', text, scope=self.index.scope, now=now, month=at[:7])
++        if result is None or result.reason:
++            return {}, 0
++        month = month_hint(text, at[:7])
++        lexical = result.ids[:8]
++        dated = [key for key in lexical if self.index.months[self.index.by_id[key]] == month]
++        if len(dated) < 2:
++            dated = tuple(dict.fromkeys((*dated, *self.months.get(month, ()))))[:2]
++        selected = dict.fromkeys(dated, frozenset({'recorded_month'}))
++        for key in lexical[:8 - len(set(dated) - set(lexical))]:
++            selected[key] = selected.get(key, frozenset()) | {'text'}
++        # Retain the original lexical order, with unmatched time hits last.
++        return {key: selected[key] for key in (*lexical, *dated) if key in selected}, result.visits
++
++
++@dataclass(frozen=True)
++class _Edit:
++    seq: int
++    text: str
++    at: str
++    deadline: float
++    generation: tuple
++
++
++@dataclass(frozen=True)
++class _Window:
++    index: DraftIndex
++    revision: str
++    built_at: float
++    until: float
++    deadline: float
++
++
++class DraftWarmup:
++    """At most one speculative edit, with no access to the final evidence reader."""
++
++    def __init__(self, memory):
++        self.memory = memory
++        self._condition = Condition()
++        self._session = self._index = self._draft = self._edit = self._error = None
++        self._scope = None
++        self._epoch = 0
++        self._pages = None
++        self._vectors = set()
++        self._selected = {}
++        self._seq = 0
++        self._refresh = True
++        self._closed = False
++        self.stats = dict(builds=0, build_rows=0, edits=0, posting_visits=0, released=0)
++        self._worker = Thread(target=self._maintain, name='memory-draft-index', daemon=True)
++        self._worker.start()
++
++    def _marker(self):
++        info = self.memory.db().lstat()
++        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and info.st_nlink == 1,
++                'unsafe draft index source')
++        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
++
++    def _set_selected(self, selected):
++        self.stats['released'] += len(self._selected.keys() - selected.keys())
++        self._selected = selected
++        if self._pages is not None:
++            revision, pages, permitted = self._pages
++            wanted = ({key for key in selected if key in permitted}
++                      if self._index is not None and self._index.revision == revision else set())
++            for key in self._vectors - wanted:
++                pages.evict(key)
++            for key in wanted - self._vectors:
++                pages.warm(key)
++                self._vectors.add(key)
++            self._vectors.intersection_update(wanted)
++
++    def _clear(self):
++        self._edit = self._draft = None
++        self._set_selected({})
++
++    def _observe(self, marker, at, now):
++        index = self._index
++        new_book = self._scope != marker
++        expired = index is not None and (not index.built_at <= at < index.until or now >= index.deadline)
++        if new_book or expired:
++            self._scope = marker
++            self._epoch += 1
++            self._index = None
++            self._error = None
++            self._clear()
++            self._refresh = True
++            self._condition.notify_all()
++        if self._edit is not None and now >= self._edit.deadline:
++            self._clear()
++
++    def epoch(self):
++        with self._condition:
++            self._observe(self._marker(), time(), monotonic())
++            return self._epoch
++
++    def ensure(self, session):
++        with self._condition:
++            if self._session != session:
++                self._clear()
++                self._session = session
++
++    def changed(self):
++        # The native mutation has completed. Invalidating old work is immediate;
++        # reading the new projection is the independent builder's responsibility.
++        with self._condition:
++            if not self._closed:
++                try:
++                    self._observe(self._marker(), time(), monotonic())
++                except (OSError, Stale):
++                    self._index = None
++                    self._clear()
++                    self._error = True
++                    self._condition.notify_all()
++
++    def _apply(self, edit, index, now):
++        if self._draft is None:
++            self._draft = index.index.new_draft()
++        chosen, visits = index.index.select(self._draft, edit.seq, edit.text, edit.at, now)
++        self._observe(self._marker(), time(), monotonic())
++        if self._edit is edit and self._index is index:
++            self._set_selected(chosen)
++            self.stats['posting_visits'] += visits
++            self._observe(self._marker(), time(), monotonic())
++
++    def preview(self, session, text):
++        at, now = stamp(), monotonic()
++        with self._condition:
++            require(not self._closed, 'closed draft warmup')
++            self.ensure(session)
++            self._observe(self._marker(), datetime.fromisoformat(at).timestamp(), now)
++            if self._error:
++                self._error = None
++                self._refresh = True
++                self._condition.notify_all()
++                raise Stale('draft index unavailable')
++            self._seq += 1
++            self._edit = _Edit(self._seq, text, at, now + 30, self._scope)
++            if self._index is not None:
++                self._apply(self._edit, self._index, now)
++            self.stats['edits'] += 1
++            self._condition.notify_all()
++            return tuple(self._selected)
++
++    def keys(self):
++        with self._condition:
++            if self._closed:
++                return ()
++            self._observe(self._marker(), time(), monotonic())
++            return tuple(self._selected)
++
++    def references(self):
++        with self._condition:
++            self.keys()
++            return self._selected.copy()
++
++    def submit(self, text):
++        with self._condition:
++            self._observe(self._marker(), time(), monotonic())
++            if self._edit is None or self._edit.text != text:
++                self._clear()
++            # A background build may finish later. It must never reactivate this edit.
++            self._edit = self._draft = None
++
++    def set_pages(self, revision, pages, permitted):
++        with self._condition:
++            self._observe(self._marker(), time(), monotonic())
++            binding = (revision, pages, permitted)
++            if self._pages is None or self._pages[1] is not pages:
++                self.clear_pages()
++                self._pages = binding
++                self._set_selected(self._selected)
++
++    def clear_pages(self):
++        with self._condition:
++            if self._pages is not None:
++                pages = self._pages[1]
++                for key in self._vectors:
++                    pages.evict(key)
++                self._pages = None
++                self._vectors.clear()
++
++    def cancel(self):
++        with self._condition:
++            self._clear()
++            self._condition.notify_all()
++
++    def close(self):
++        with self._condition:
++            self._closed = True
++            self._clear()
++            self._index = None
++            self.clear_pages()
++            self._condition.notify_all()
++        # A longer local CLI read may finish after close, but cannot publish.
++        self._worker.join(timeout=.2)
++
++    def _build(self):
++        at, now = stamp(), monotonic()
++        wall = datetime.fromisoformat(at).timestamp()
++        projection = self.memory.data('--at', at, 'draft-index')
++        delta = projection['until']
++        until = datetime.fromisoformat(delta).timestamp() if delta else math.inf
++        revision, rows = projection['revision'], projection['records']
++        index = DraftIndex(rows, revision)
++        return _Window(index, revision, wall, until, now + (until - wall)), len(rows)
++
++    def _maintain(self):
++        while True:
++            with self._condition:
++                if self._closed:
++                    return
++                try:
++                    now = monotonic()
++                    self._observe(self._marker(), time(), now)
++                except (OSError, Stale):
++                    self._index = None
++                    self._clear()
++                    self._error = True
++                    self._condition.wait(timeout=1)
++                    if self._closed:
++                        return
++                    continue
++                if not self._refresh:
++                    deadlines = [when for when in (self._index.deadline if self._index else math.inf,
++                                 self._edit.deadline if self._edit else math.inf) if math.isfinite(when)]
++                    self._condition.wait(timeout=min(60, max(0, min(deadlines, default=now + 60) - now)))
++                    continue
++                self._refresh = False
++                marker = self._scope
++            try:
++                window, rows = self._build()
++                with self._condition:
++                    if self._closed:
++                        return
++                    now = monotonic()
++                    wall = time()
++                    self._observe(self._marker(), wall, now)
++                    if marker != self._scope:
++                        continue
++                    if not window.built_at <= wall < window.until or now >= window.deadline:
++                        self._refresh = True
++                        self._condition.wait(timeout=.01)
++                        continue
++                    self._index = window
++                    self.stats['builds'] += 1
++                    self.stats['build_rows'] += rows
++                    edit = self._edit
++                    if edit is not None and edit.generation == marker:
++                        self._apply(edit, window, now)
++            except Exception:
++                with self._condition:
++                    if self._closed:
++                        return
++                    if marker == self._scope:
++                        self._index = None
++                        self._clear()
++                        self._error = True
+diff --git a/live_activation.py b/live_activation.py
+index 535a765fe62a99b8020e7fea0dbbb155f32e96b0..efa9dbb1f1a9a85a51a531b1b1bbdb65a59721ac 100644
+--- a/live_activation.py
++++ b/live_activation.py
+@@ -1,4 +1,5 @@
+ """Per-session speculative work. Only the normal, newly authorized full ranking can release evidence."""
+ from copy import deepcopy
++from contextlib import contextmanager
+ from pathlib import Path
+ from tempfile import TemporaryDirectory
+@@ -9,5 +10,5 @@ from context import require, digest
+ from engine import stamp
+ from native_nl import tokenize
+-from wake import inspect, pieces
++from wake import pieces
+ from mv_store import model_id
+ from plan import gate, stored_fact_blocked
+@@ -22,22 +23,36 @@ from residency import Residency
+ from paged_vectors import PagedVectors, write_pages
+ from hybrid_review import ReviewIndex
++from draft_warmup import DraftWarmup
+
+
+ class WorkingGraph:
+     """One current view. Draft strings never leave the in-memory parser."""
+-    def __init__(self, memory):
++    def __init__(self, memory, *, preview=False):
+         self.memory = memory
++        self.branch_workers = 0
++        self._search = None
++        self.preview = DraftWarmup(memory) if preview else None
+         self.cache = SessionCache(lambda s: pieces(s, tokenize(s), None))
+         self.bound = self.snapshot = self.pages = self.resident = self.draft = None
+-        self.warmed = self.active = ()
++        self.active = ()
+         self.seq = 0
+         self.review_seq = None
+         self._prepared_view = None
+         self._router_selected = False
++        self._preview_epoch = None
+         self.metrics = {}
+         self.recall = ReviewIndex()
+-        self.last = None
+
+-    def invalidate(self):
++    @property
++    def warmed(self):
++        return self.preview.keys() if self.preview else ()
++
++    def invalidate(self, *, draft=True):
++        self._release_search()
++        self._preview_epoch = None
++        if self.preview:
++            if draft:
++                self.preview.cancel()
++            self.preview.clear_pages()
+         self.review_seq = None
+         self._prepared_view = None
+@@ -52,10 +67,11 @@ class WorkingGraph:
+                 self.pages.close()
+             self.bound = self.snapshot = self.pages = self.resident = self.draft = None
+-            self.warmed = self.active = ()
+-            self.last = None
++            self.active = ()
+
+     def ensure(self, sid, guard):
++        if self.preview:
++            self.preview.ensure(sid)
+         if self.bound != (sid, guard):
+-            self.invalidate()
++            self.invalidate(draft=False)
+             self.bound = (sid, guard)
+
+@@ -67,7 +83,10 @@ class WorkingGraph:
+         scope = self.cache.install(safe, session=self.bound[0], revision=rev, policy=self.bound[1])
+         if self.snapshot is not scope:
++            self._release_search()
+             if self.resident:
+                 self.resident.invalidate()
+             if self.pages:
++                if self.preview:
++                    self.preview.clear_pages()
+                 self.pages.close()
+             self.recall = ReviewIndex()
+@@ -77,5 +96,7 @@ class WorkingGraph:
+                 lambda key: self.pages.warm(key) if self.pages else False,
+                 lambda key: self.pages.evict(key) if self.pages else None, scope.check)
+-            self.active = self.warmed = ()
++            self.active = ()
++        if self.preview:
++            self._preview_epoch = self.preview.epoch()
+         return scope
+
+@@ -88,5 +109,15 @@ class WorkingGraph:
+                                 now=monotonic(), month=at[:7])
+
+-    def cancel(self):
++    def _preview_session(self, sid):
++        self.preview.ensure(sid)
++        if (self.bound is not None and self.bound[0] != sid or
++                self._preview_epoch is not None and self.preview.epoch() != self._preview_epoch):
++            self.invalidate(draft=False)
++
++    def cancel(self, sid=None):
++        if sid is not None:
++            self._preview_session(sid)
++        if self.preview:
++            self.preview.cancel()
+         self._prepared_view = None
+         discard_inactive, self._router_selected = self._router_selected, False
+@@ -95,27 +126,18 @@ class WorkingGraph:
+             self.snapshot.cancel()
+             self.active = self.resident.commit(self.seq, (), discard_inactive=discard_inactive)
+-        self.warmed = ()
+-        self.last = None
+
+-    def warm(self, text):
+-        if not text.strip() or len(text)>480 or gate(text):
++    def warm(self, sid, text):
++        require(self.preview is not None, 'draft warmup is not enabled')
++        self._preview_session(sid)
++        if not text.strip() or len(text) > 480 or gate(text):
+             return self.cancel()
+-        at = stamp()
+-        rev, view = inspect(self.memory, dict(at=at))
+-        snap = self._bind(rev, view)
+-        event = self._step('preview', text, at)
+-        self.warmed = event.ids[:8]
+-        snap.prime(self.warmed)
+-        self.resident.preview(self.seq, self.warmed)
+-        self.last = monotonic()
+-        self.metrics['previews'] = self.metrics.get('previews',0)+1
++        self.review_seq = self._prepared_view = None
++        self._router_selected = False
++        self.preview.preview(sid, text)
++        self.metrics['previews'] = self.metrics.get('previews', 0) + 1
+
+     def prepare(self, r, rev, view, *, vectors=True, router=False):
+         snap = self._bind(rev,view)
+-        if self.last is not None and monotonic()-self.last > 30:
+-            self.cancel()
+         self._step('submit',r['text'],r['at'])
+-        self.last = None
+-        self.warmed = ()
+         # Complete against the WHOLE final view. Never use a shortlist as the
+         # full search space, even if the submitted text equals the last edit.
+@@ -139,8 +161,57 @@ class WorkingGraph:
+         else:
+             self.metrics['page_reuse'] = self.metrics.get('page_reuse',0)+1
++        if self.preview:
++            self.preview.set_pages(rev, self.pages, snap.records)
+         if router:
+             self._prepared_view = view
+         return self.pages
+
++    def _release_search(self):
++        search, self._search = self._search, None
++        if search is not None:
++            search.close()
++
++    @contextmanager
++    def prefetch(self, query, view, allowed, verify):
++        """Native host opt-in. Preload only, never replace verification or ranking."""
++        if not self.branch_workers:
++            yield
++            return
++        from branch_retrieval import CandidateIndex, QueryEngine, VEC
++        from native_nl import analyze
++        snap, pages = self.snapshot, self.pages
++        require(view is self._prepared_view and snap and pages, 'no prepared projection')
++        verify()
++        permitted = snap.records
++        if self._search is None:
++            def vector(row):
++                return VEC.pack(*pages.detail(row['id'])['full'])
++            index = CandidateIndex(permitted.values(),vector,permitted.__getitem__,snap.check)
++            self._search = QueryEngine(index,self.branch_workers,Residency)
++        search = self._search
++        held = []
++        try:
++            preheated = tuple(key for key in self.warmed if key in permitted)
++            search.seed(preheated)
++            result = search.find(query,VEC.pack(*analyze(query)[1]))
++            verify()
++            for key in result.ids:
++                if key not in preheated and key not in self.active and allowed(key):
++                    pages.warm(key)
++                    held.append(key)
++            self.metrics['branch_runs'] = self.metrics.get('branch_runs',0)+1
++            self.metrics['branch_reads'] = result.reads
++            self.metrics['branch_held'] = len(held)
++            yield
++        finally:
++            for key in held:
++                pages.evict(key)
++            self.metrics['branch_held'] = 0
++            try:
++                search.unload()
++            except Exception:
++                self._release_search()
++                raise
++
+     def copy_for(self, records):
+         # Only lexical features from the identical permitted source strings.
+@@ -205,4 +276,6 @@ class WorkingGraph:
+
+     def completed(self, key):
++        if self.preview:
++            self.preview.cancel()
+         # A no-lookup turn must never revive the previous turn's reader. Some
+         # explicit lookups have no ambient node. They get no residual activation.
+diff --git a/router_tools.py b/router_tools.py
+index cdf52d53b0ec9c3763ab52da692838d73f7ef07c..3e46909a54b2727f7bb5ab1261fbe4f366c38f95 100644
+--- a/router_tools.py
++++ b/router_tools.py
+@@ -107,6 +107,7 @@ class Query:
+         query = self.cue
+         nodes = self.work.prepare(self.request,self.rev,self.view,router=True)
+-        _,items,_,links,pool,_,_ = rank_pool(query,recent,self.view,self.allowed,self.mode,
+-                                      nodes=nodes,working=self.work,router=True)
++        with self.work.prefetch(query,self.view,self.allowed,self.verify):
++            _,items,_,links,pool,_,_ = rank_pool(query,recent,self.view,self.allowed,self.mode,
++                                          nodes=nodes,working=self.work,router=True)
+         ids = [row['id'] for row in pool[:6]]
+         protected = {k for pair in links for k in pair}
+diff --git a/server.py b/server.py
+index c944e0d0013220141af5b8772684c79720cba346..932c1d9bd701d25952ece1ed7950acae8f27ff10 100644
+--- a/server.py
++++ b/server.py
+@@ -30,9 +30,11 @@ class Integrated(VectorMemory):
+
+     def _queue(self):
+-        super()._queue()
++        if self._background_summary:
++            super()._queue()
+         if self.on_change is not None:
+             self.on_change()
+
+-    def __init__(self,book,**options):
++    def __init__(self,book,*,background_summary=True,**options):
++        self._background_summary = background_summary
+         super().__init__(book,**options)
+         self.night=Review(self.cache,'idle',self.visible_turns,limit=8,interval=0)
+diff --git a/test_draft_warmup.py b/test_draft_warmup.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..800a9d9f219e9dec927647995591213276fbab49
+--- /dev/null
++++ b/test_draft_warmup.py
+@@ -0,0 +1,215 @@
++"""Deferred boot and live policy boundaries on an isolated daily memory book."""
++from datetime import datetime, timedelta
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from threading import Event, get_ident
++from time import monotonic, sleep
++import unittest
++from unittest.mock import patch
++
++from daily import Daily, Integrated
++from engine import stamp
++
++
++class DraftWarmupTests(unittest.TestCase):
++    def setUp(self):
++        folder = TemporaryDirectory()
++        self.addCleanup(folder.cleanup)
++        self.path = Path(folder.name).resolve() / 'graph'
++        self.daily = Daily(self.path)
++        self.addCleanup(self.daily.close)
++        self.person = self.daily.mem.save('小陶带蓝色雨伞去看展。')['version']
++        self.other = self.daily.mem.save('小林带灰色保温杯去看展。')['version']
++
++    def warm(self, text, session='room'):
++        result = self.daily.handle(dict(op='warm', session=session, text=text))
++        self.assertTrue(result['ok'], result)
++        self.assertEqual((None, None, '', 0), tuple(result[k] for k in ('pending', 'evidence', 'reply', 'calls')))
++        self.assertNotIn(self.person, str(result))
++        self.assertNotIn(self.other, str(result))
++
++    def wait_until(self, check):
++        deadline = monotonic() + 3
++        while not check() and monotonic() < deadline:
++            sleep(.01)
++        self.assertTrue(check())
++
++    def block_boot(self, *, after_read=False):
++        self.daily.close()
++        started = Event()
++        resume = Event()
++        self.addCleanup(resume.set)
++        reads = []
++        foreground = get_ident()
++        data = Integrated.data
++
++        def delayed(memory, *args, **kwargs):
++            if get_ident() == foreground:
++                reads.append(args[-1])
++            if args[-1] == 'draft-index' and not started.is_set():
++                result = data(memory, *args, **kwargs) if after_read else None
++                started.set()
++                if not resume.wait(3):
++                    raise AssertionError('cold test did not resume the build')
++                if after_read:
++                    return result
++            return data(memory, *args, **kwargs)
++
++        replace = patch.object(Integrated, 'data', delayed)
++        replace.start()
++        self.addCleanup(replace.stop)
++        self.daily = Daily(self.path)
++        self.addCleanup(self.daily.close)
++        self.assertTrue(started.wait(3))
++        reads.clear()
++        return resume, reads
++
++    def test_cold_input_and_close_do_not_run_the_legacy_summary(self):
++        self.daily.close()
++        calls = []
++        cli = Integrated.cli
++
++        def trace(memory, *args, **kwargs):
++            calls.append(args[-1])
++            return cli(memory, *args, **kwargs)
++
++        with patch.object(Integrated, 'cli', trace):
++            self.daily = Daily(self.path)
++            self.addCleanup(self.daily.close)
++            self.warm('小陶蓝色雨伞')
++            self.wait_until(lambda: self.person in self.daily.mem.working.warmed)
++            self.daily.close()
++        self.assertEqual(['draft-index'], calls)
++
++    def test_asking_for_a_summary_runs_the_current_legacy_projection(self):
++        note = '我平时喜欢用黄色棉布袋装记号笔'
++        key = self.daily.mem.save(note + '。')['version']
++        calls = []
++        cli = self.daily.mem.cli
++
++        def trace(*args, **kwargs):
++            calls.append(args[-1])
++            return cli(*args, **kwargs)
++
++        with patch.object(self.daily.mem, 'cli', trace):
++            summary = self.daily.mem.summary()
++        self.assertTrue(any(note == item['text'] and key in item['refs'] for item in summary), summary)
++        self.assertIn('turn-view', calls)
++        self.assertIn('activation-view', calls)
++
++    def test_cold_preview_runs_after_the_background_projection_is_ready(self):
++        resume, reads = self.block_boot()
++        work = self.daily.mem.working
++        self.warm('小陶蓝色雨伞')
++        self.assertEqual((), work.warmed)
++        self.assertEqual([], reads)
++        resume.set()
++        self.wait_until(lambda: self.person in work.warmed)
++        self.assertNotIn(self.other, work.warmed)
++        self.assertEqual([], reads)
++        self.assertGreater(work.preview.stats['posting_visits'], 0)
++
++    def test_replaced_cold_draft_and_cancelled_cold_draft_cannot_return_late(self):
++        resume, reads = self.block_boot()
++        work = self.daily.mem.working
++        self.warm('小陶蓝色雨伞')
++        self.warm('小林灰色保温杯', session='elsewhere')
++        self.warm('', session='elsewhere')
++        resume.set()
++        self.wait_until(lambda: work.preview.stats['builds'] == 1)
++        self.assertEqual((), work.warmed)
++        self.warm('小林灰色保温杯', session='elsewhere')
++        self.assertEqual((self.other,), work.warmed)
++        self.assertEqual([], reads)
++
++    def test_a_completed_old_projection_cannot_publish_after_a_permission_change(self):
++        resume, reads = self.block_boot(after_read=True)
++        work = self.daily.mem.working
++        self.warm('小陶蓝色雨伞')
++        self.daily.mem.act('mute', self.person)
++        self.assertTrue(reads)  # The permission change itself uses the authorized write path.
++        reads.clear()
++        self.warm('小林灰色保温杯')
++        resume.set()
++        self.wait_until(lambda: self.other in work.warmed)
++        self.assertNotIn(self.person, work.warmed)
++        self.assertEqual(1, work.preview.stats['builds'])
++        self.assertEqual([], reads)
++
++    def test_past_input_cannot_return_after_a_completed_chat(self):
++        resume, reads = self.block_boot()
++        work = self.daily.mem.working
++        self.warm('小陶蓝色雨伞')
++        result = self.daily.handle(dict(op='quiet', session='room', text='只在本地。'))
++        self.assertTrue(result['ok'], result)
++        self.assertTrue(reads)  # A submitted turn still reacquires live permissions.
++        resume.set()
++        self.wait_until(lambda: work.preview.stats['builds'] == 1)
++        self.assertEqual((), work.warmed)
++
++    def test_date_and_text_hold_shared_previews_and_allow_reentry(self):
++        work = self.daily.mem.working
++        self.warm('小陶蓝色雨伞，本月')
++        self.wait_until(lambda: self.person in work.warmed)
++        self.assertEqual({'text', 'recorded_month'}, work.preview.references()[self.person])
++        self.warm('小林灰色保温杯，本月')
++        self.assertEqual({'recorded_month'}, work.preview.references()[self.person])
++        self.assertEqual({'text', 'recorded_month'}, work.preview.references()[self.other])
++        self.warm('小林灰色保温杯')
++        self.assertEqual((self.other,), work.warmed)
++        self.warm('小陶蓝色雨伞')
++        self.assertEqual((self.person,), work.warmed)
++        self.assertGreater(work.preview.stats['released'], 0)
++
++    def test_permission_and_withdrawal_changes_retire_the_old_preview(self):
++        work = self.daily.mem.working
++        self.warm('小陶蓝色雨伞')
++        self.wait_until(lambda: self.person in work.warmed)
++        self.daily.mem.act('mute', self.person)
++        self.assertEqual((), work.warmed)
++        self.warm('小陶蓝色雨伞')
++        self.wait_until(lambda: work.preview.stats['builds'] >= 2)
++        self.assertNotIn(self.person, work.warmed)
++        self.warm('小林灰色保温杯')
++        self.assertEqual((self.other,), work.warmed)
++        self.daily.mem.redact([self.other], self.daily.mem.redact([self.other]).splitlines()[0].split()[1])
++        self.assertEqual((), work.warmed)
++        self.warm('小林灰色保温杯')
++        self.wait_until(lambda: work.preview.stats['builds'] >= 3)
++        self.assertNotIn(self.other, work.warmed)
++
++    def test_expiration_without_a_write_retires_selected_nodes(self):
++        work = self.daily.mem.working
++        end = datetime.fromisoformat(stamp()) + timedelta(seconds=30)
++        self.daily.mem.act('expire', self.person, end.isoformat())
++        self.warm('小陶蓝色雨伞')
++        self.wait_until(lambda: self.person in work.warmed)
++        after = end + timedelta(microseconds=1)
++        with patch('draft_warmup.time', return_value=after.timestamp()), patch('draft_warmup.stamp', return_value=after.isoformat()):
++            self.assertEqual((), work.warmed)
++            self.warm('小陶蓝色雨伞')
++            self.wait_until(lambda: work.preview.stats['builds'] >= 2)
++            self.assertNotIn(self.person, work.warmed)
++
++    def test_timed_out_edit_releases_hot_vector_pages_and_can_reenter(self):
++        daily = self.daily
++        daily.model = lambda kind, policy, data, check: check(dict(i=0, why='no_help'))
++        question = '小陶去看展的时候带了什么？'
++        self.assertTrue(daily.handle(dict(op='chat', session='room', text=question))['ok'])
++        work = daily.mem.working
++        self.assertIsNotNone(work.pages)
++        self.warm('小陶蓝色雨伞')
++        self.wait_until(lambda: self.person in work.warmed)
++        self.assertGreater(work.pages.stats['resident_nodes'], 0)
++        with patch('draft_warmup.monotonic', return_value=monotonic() + 31):
++            self.assertEqual((), work.warmed)
++            self.assertEqual(0, work.pages.stats['resident_nodes'])
++        self.warm('小陶蓝色雨伞')
++        self.assertEqual((self.person,), work.warmed)
++        self.assertGreater(work.pages.stats['resident_nodes'], 0)
++
++    def test_a_draft_guard_cannot_validate_a_dialogue(self):
++        result = self.daily.handle(dict(op='warm', session='room', text='小陶蓝色雨伞'))
++        self.assertTrue(result['ok'], result)
++        validate = self.daily.handle(dict(op='validate', session='room', guard=result['guard']))
++        self.assertFalse(validate['ok'], validate)
+diff --git a/test_live_activation.py b/test_live_activation.py
+index d7426e99a28f7509e60e9719c739307249233dca..ecbedcd631f4ecfc2c4e6ef1d20db1a8b1b6be8a 100644
+--- a/test_live_activation.py
++++ b/test_live_activation.py
+@@ -3,4 +3,6 @@ import tempfile
+ import unittest
+ from pathlib import Path
++from threading import get_ident
++from unittest.mock import patch
+ from daily import Daily
+
+@@ -47,4 +49,24 @@ class WorkingSetTests(unittest.TestCase):
+         self.assertFalse(self.d.mem.working.warmed)
+
++    def test_first_and_later_drafts_do_not_read_the_ledger_on_the_input_thread(self):
++        # Reopen a nonempty book without hello or a preceding submission.
++        self.d.close()
++        self.d = Daily(self.path)
++        self.addCleanup(self.d.close)
++        foreground = get_ident()
++        source = self.d.mem.cli
++        input_reads = []
++
++        def instrument(*parts, **fields):
++            if get_ident() == foreground:
++                input_reads.append(parts)
++            return source(*parts, **fields)
++
++        with patch.object(self.d.mem, 'cli', instrument):
++            self.msg('warm', text='拿铁')
++            self.msg('warm', text='拿铁燕麦奶')
++            self.msg('warm', text='')
++        self.assertEqual([], input_reads)
++
+     def test_release_requires_recheck_and_revision_change_evicts_pages(self):
+         self.d.model = lambda k,p,d,check: check(dict(i=1,scope='same',impact='answer',time='habit'))
+diff --git a/test_router_literal.py b/test_router_literal.py
+index 04aa37cad6d5419c38b266832169c628f4dc1f55..2e9f275d3a97a35ee122588301ddff1cac597ecb 100644
+--- a/test_router_literal.py
++++ b/test_router_literal.py
+@@ -134,4 +134,20 @@ class RouterLiteral(TestCase):
+         self.assertEqual(self.reviewed, self.pool)
+
++    def test_parallel_prefetch_preserves_real_review_and_unloads_after_delivery(self):
++        work = self.daily.mem.working
++        self.assertEqual(work.branch_workers, 0)
++        work.branch_workers = 4
++        self.daily.handle(dict(op='warm',session='owner',text=self.question),router=True)
++        before = self.daily.mem.db().read_bytes()
++        self.test_real_review_can_surface_exact_identifier_as_a_summary_then_load_it()
++        self.assertEqual(before,self.daily.mem.db().read_bytes())
++        self.assertEqual(work.metrics['branch_runs'],1)
++        self.assertGreater(work.metrics['branch_reads'],0)
++        self.assertLessEqual(work.metrics['branch_reads'],6)
++        self.assertEqual(work.metrics['branch_held'],0)
++        self.assertFalse(work.active)
++        work.invalidate()
++        self.assertIsNone(work._search)
++
+     def test_real_review_can_surface_exact_identifier_as_a_summary_then_load_it(self):
+         self.frames = []
+diff --git a/work/source/src/controls.rs b/work/source/src/controls.rs
+index 4b884c29fd25e632fd8401bd97bff42f4e372bf4..f4c25af2ef2ed56030c180f864e65ee65bc17251 100644
+--- a/work/source/src/controls.rs
++++ b/work/source/src/controls.rs
+@@ -1,4 +1,6 @@
+ //! Access is decided on version IDs, before generating titles, edges or search passages.
+-use crate::{Book, ChatSource, Phase, Result, SearchCache, Time, graph, proof, salience::Policy};
++use crate::{
++    Book, ChatSource, Phase, Record, Result, SearchCache, Time, graph, proof, salience::Policy,
++};
+ use std::{
+     borrow::Cow,
+@@ -286,4 +288,30 @@ impl Book {
+     }
+
++    /// Build the background draft index without generating graph edges or summaries.
++    /// Its authorization ends at the earliest possible time-driven policy change.
++    pub fn draft_index(&self, at: Time) -> Result<(Option<Time>, Vec<Record<'_>>)> {
++        self.check_time(at)?;
++        let allowed = self.allowed(at, true);
++        let default = Policy::default();
++        let controls = self
++            .policies
++            .values()
++            .filter_map(|policy| policy.next_control_change(at));
++        let cooling = self.current.iter().filter_map(|(root, id)| {
++            let fact = &self.facts[id];
++            self.policies
++                .get(root)
++                .unwrap_or(&default)
++                .next_cooling_change(fact.at, at, graph::importance(&fact.text))
++        });
++        let until = controls.chain(cooling).min();
++        let rows = self
++            .entries(false)
++            .into_iter()
++            .filter(|row| allowed.contains(row.version))
++            .collect();
++        Ok((until, rows))
++    }
++
+     /// Read-only local projection. Only the age gate differs from automatic recall.
+     /// Project after proof closure so even titles and fanout counts respect exclusions.
+diff --git a/work/source/src/desk.rs b/work/source/src/desk.rs
+index 0ffc3417758a46f14108ec31536aa5ebf374d613..31aeed9fcecdb4ca562badfbbf42d87d48567d7a 100644
+--- a/work/source/src/desk.rs
++++ b/work/source/src/desk.rs
+@@ -181,4 +181,25 @@ pub(super) fn wake_scope(book: &Book, at: Time) -> Result<()> {
+ }
+
++pub(super) fn draft_index(book: &Book, at: Time) -> Result<()> {
++    let (until, records) = book.draft_index(at)?;
++    let until = until.map_or_else(|| "null".into(), |at| quote(&at.to_rfc3339()));
++    let records = records
++        .into_iter()
++        .map(|r| {
++            format!(
++                r#"{{"id":{},"at":{},"text":{},"ambient":true}}"#,
++                quote(r.version),
++                quote(&r.at.to_rfc3339()),
++                quote(r.text)
++            )
++        })
++        .collect::<Vec<_>>()
++        .join(",");
++    write_line(&format!(
++        r#"{{"revision":{},"until":{until},"records":[{records}]}}"#,
++        quote(&book.snapshot_revision()),
++    ))
++}
++
+ pub(super) fn scope_view(book: &Book, at: Time) -> Result<()> {
+     let rows = book
+diff --git a/work/source/src/main.rs b/work/source/src/main.rs
+index 58857cbde7ba5d7958422ee6741a8301ed6fbf9a..b6e49ea509496171135e5bc57305fa5eaced9d24 100644
+--- a/work/source/src/main.rs
++++ b/work/source/src/main.rs
+@@ -28,4 +28,5 @@ memory-net 文件 [--at 带时区时间] [--if-revision 快照版本] 操作 参
+     activation-view                               以单行 JSON 查看当前摘要、联想权限和边权
+     wake-view                                     仅实验库，本地只读的时间冷却候选
++    draft-index                                   供本机后台建立草稿索引，不构图
+     wake-scope                                    核对召回版本和当前联想权限，不返回正文或图边
+     turn-view --history                           明确检索原话，包含淡忘内容，继续排除禁提和失效来源
+@@ -375,4 +376,5 @@ fn read_cached(
+         ["activation-view"] => return desk::activation_view(b, at),
+         ["wake-view"] => return desk::wake_view(b, at),
++        ["draft-index"] => return desk::draft_index(b, at),
+         ["wake-scope"] => return desk::wake_scope(b, at),
+         ["event-view"] => return desk::event_view(b, at),
+diff --git a/work/source/src/relations.rs b/work/source/src/relations.rs
+index a8077b4e37db796ef00dd2ca460a7d392b77c167..2497ba17280dd6f63133be3b307526165f898f5a 100644
+--- a/work/source/src/relations.rs
++++ b/work/source/src/relations.rs
+@@ -108,4 +108,7 @@ struct IndexedText<'a> {
+ }
+
++#[cfg(test)]
++thread_local! {static PAIRS: std::cell::Cell<usize> = const {std::cell::Cell::new(0)};}
++
+ fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<Pair>) -> Events {
+     let mut events = Events::new();
+@@ -117,4 +120,6 @@ fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<P
+     // Index candidates by layer and character pair, so different layers cannot leak evidence.
+     let mut index = HashMap::<(u8, char, char), Vec<usize>>::new();
++    let mut anonymous = HashMap::<(u8, char, char), Vec<usize>>::new();
++    let mut seen_identifiers = HashSet::new();
+     let mut features = Vec::<IndexedText<'_>>::new();
+     for node in nodes.values().filter(|n| n.layer != 3) {
+@@ -149,7 +154,24 @@ fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<P
+             keys.dedup();
+             let current_index = features.len();
++            // Features::similarity rejects unequal nonempty identifier sets.
++            // A new set therefore only needs the original unnumbered postings.
++            // Keep exact set identity even when many rows share a month/number.
++            // On repeats preserve the old candidate order and all comparisons.
++            let first = if current.identifiers.is_empty() {
++                false
++            } else {
++                let mut codes: Vec<_> = current.identifiers.iter().cloned().collect();
++                codes.sort_unstable();
++                seen_identifiers.insert((node.layer, codes))
++            };
+             for key in keys {
+                 let group = index.entry(key).or_default();
+-                for &i in group.iter() {
++                let neutral = anonymous.entry(key).or_default();
++                let candidates = if first {
++                    neutral.as_slice()
++                } else {
++                    group.as_slice()
++                };
++                for &i in candidates {
+                     // Postings are appended in node order. Earlier texts of this
+                     // node are at the end and cannot contribute an association.
+@@ -162,4 +184,6 @@ fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<P
+                     }
+                     previous.last_compared = current_index;
++                    #[cfg(test)]
++                    PAIRS.set(PAIRS.get() + 1);
+                     let affinity = current.similarity(&previous.features);
+                     if affinity < 0.48 {
+@@ -185,4 +209,7 @@ fn auto_events(book: &Book, nodes: &BTreeMap<String, Node>, parents: &BTreeSet<P
+                 }
+                 group.push(current_index);
++                if current.identifiers.is_empty() {
++                    neutral.push(current_index);
++                }
+             }
+             features.push(IndexedText {
+@@ -309,4 +336,38 @@ mod tests {
+     use crate::timestamp;
+
++    #[test]
++    fn incompatible_ids_do_not_force_pairwise_work_and_neutral_records_still_match() {
++        let at = timestamp("2027-01-01T00:00:00Z").unwrap();
++        let mut book = Book::default();
++        let base = "海边灯塔与停靠在码头旁的旧船";
++        for i in 0..120 {
++            let key = format!("row_{i:04}");
++            let note = match i {
++                0 | 119 => base.to_string(),
++                118 => format!("{base} R-003 1月"),
++                _ => format!("{base} 1月 R-{i:03}"),
++            };
++            book.record(at, &key, &["add", "海岸", "巡检", &key, &note])
++                .unwrap();
++        }
++        let graph = book.graph(at).unwrap();
++        let nodes: BTreeMap<_, _> = graph
++            .nodes
++            .into_iter()
++            .filter(|(_, n)| n.layer == 1)
++            .collect();
++        let ids: BTreeMap<_, _> = nodes
++            .iter()
++            .map(|(k, n)| (n.label.clone(), k.clone()))
++            .collect();
++        PAIRS.set(0);
++        let events = auto_events(&book, &nodes, &BTreeSet::new());
++        let linked = |a: &str, b: &str| events.contains_key(&pair(&ids[a], &ids[b]));
++        assert!(linked("row_0000", "row_0003") && linked("row_0003", "row_0119"));
++        assert!(linked("row_0003", "row_0118"));
++        assert!(!linked("row_0003", "row_0004"));
++        assert!(PAIRS.get() < 500, "{} comparisons", PAIRS.get());
++    }
++
+     #[test]
+     fn automatic_evidence_keeps_legacy_bigram_gate_order_and_weights() {
+diff --git a/work/source/src/salience.rs b/work/source/src/salience.rs
+index 3349ec1dfb8cba04c64ff76f074d593bfe612400..71e9be2feb71e425c84bd797c55cb0e384f1a7f4 100644
+--- a/work/source/src/salience.rs
++++ b/work/source/src/salience.rs
+@@ -84,4 +84,19 @@ impl Policy {
+             };
+         }
++        let (last, days, half_life) = self.last_review(written, at, importance);
++        let age = (at - last).as_seconds_f64() / SECONDS_PER_DAY;
++        let retention = 2.0_f64.powf(-age / half_life);
++        Assessment {
++            days,
++            half_life,
++            retention,
++            eligible: !self.muted(at)
++                && !self.expired(at)
++                && (self.pinned || retention >= RETENTION_THRESHOLD),
++            pinned: self.pinned,
++        }
++    }
++
++    fn last_review(&self, written: Time, at: Time, importance: f64) -> (Time, usize, f64) {
+         let mut last = written;
+         let mut days = 1;
+@@ -99,15 +114,41 @@ impl Policy {
+         }
+         let half_life = (2.0 + 28.0 * importance) * (1.0 + (days as f64).log2()).min(4.0);
++        (last, days, half_life)
++    }
++
++    pub(crate) fn next_control_change(&self, at: Time) -> Option<Time> {
++        let unmute = match self.mute {
++            Mute::Until(until) => Some(until),
++            _ => None,
++        };
++        [self.expires_at, unmute]
++            .into_iter()
++            .flatten()
++            .filter(|t| *t > at)
++            .min()
++    }
++
++    pub(crate) fn next_cooling_change(
++        &self,
++        written: Time,
++        at: Time,
++        importance: f64,
++    ) -> Option<Time> {
++        if self.pinned || self.muted(at) || self.expired(at) {
++            return None;
++        }
++        let (last, _, half_life) = self.last_review(written, at, importance);
+         let age = (at - last).as_seconds_f64() / SECONDS_PER_DAY;
+-        let retention = 2.0_f64.powf(-age / half_life);
+-        Assessment {
+-            days,
+-            half_life,
+-            retention,
+-            eligible: !self.muted(at)
+-                && !self.expired(at)
+-                && (self.pinned || retention >= RETENTION_THRESHOLD),
+-            pinned: self.pinned,
++        if 2.0_f64.powf(-age / half_life) < RETENTION_THRESHOLD {
++            return None;
+         }
++        // Round toward an earlier rebuild, before the first instant disallowed by assess.
++        // A microsecond also covers floating-point rounding at the retention boundary.
++        let seconds = -RETENTION_THRESHOLD.log2() * half_life * SECONDS_PER_DAY;
++        let micros = (seconds * 1_000_000.0).floor() as i64 - 1;
++        Some(
++            last.checked_add_signed(Duration::microseconds(micros))
++                .map_or(at, |t| t.max(at)),
++        )
+     }
+ }
+diff --git a/work/source/tests/lifecycle.rs b/work/source/tests/lifecycle.rs
+index 03a92f43c53406bd95c5f766ca1df664e5807628..14cff0bc8e873941db91f9a5c765c71567878327 100644
+--- a/work/source/tests/lifecycle.rs
++++ b/work/source/tests/lifecycle.rs
+@@ -169,2 +169,69 @@ fn an_identifier_on_a_title_boundary_cannot_become_another_identifier() {
+     assert_eq!(g.search("S-179", None)[0].id, "d-a");
+ }
++
++#[test]
++fn draft_index_preserves_proof_closure_and_predicts_timed_scope_changes() {
++    let at = time();
++    let end = timestamp("2026-12-08T21:00:20+08:00").unwrap();
++    let mut book = Book::default();
++    book.record(at, "permitted", &["add", "小陶拿走蓝色雨伞"])
++        .unwrap();
++    book.record(at, "temporary", &["add", "小林保管银色保温杯"])
++        .unwrap();
++    book.record(at, "muted", &["add", "小陈更换木质屏风"])
++        .unwrap();
++    book.record(at, "conclusion", &["add", "展览器材已经准备齐全"])
++        .unwrap();
++    book.record(
++        at,
++        "proof",
++        &["derive", "conclusion", "permitted+temporary"],
++    )
++    .unwrap();
++    book.record(at, "until", &["expire", "temporary", &end.to_rfc3339()])
++        .unwrap();
++    book.record(at, "wait", &["mute", "muted", &end.to_rfc3339()])
++        .unwrap();
++    let (until, rows) = book.draft_index(at).unwrap();
++    assert_eq!(until, Some(end));
++    assert_eq!(
++        rows.iter().map(|r| r.version).collect::<Vec<_>>(),
++        ["permitted", "temporary", "conclusion"]
++    );
++    let (until, rows) = book.draft_index(end).unwrap();
++    assert!(until.is_some_and(|until| until > end));
++    assert_eq!(
++        rows.iter().map(|r| r.version).collect::<Vec<_>>(),
++        ["permitted", "muted"]
++    );
++    for now in [at, end] {
++        let expected = book
++            .wake_scope(now)
++            .unwrap()
++            .into_iter()
++            .filter(|(_, ambient)| *ambient)
++            .map(|(id, _)| id)
++            .collect::<std::collections::BTreeSet<_>>();
++        let found = book
++            .draft_index(now)
++            .unwrap()
++            .1
++            .into_iter()
++            .map(|r| r.version.to_string())
++            .collect::<std::collections::BTreeSet<_>>();
++        assert_eq!(found, expected);
++    }
++}
++
++#[test]
++fn draft_index_conservatively_intercepts_cooling_without_a_ledger_change() {
++    let at = time();
++    let mut book = Book::default();
++    book.record(at, "candidate", &["add", "灰色杯子在左边"])
++        .unwrap();
++    let deadline = book.draft_index(at).unwrap().0.unwrap();
++    assert_eq!(book.draft_index(deadline).unwrap().1.len(), 1);
++    let after = deadline + chrono::Duration::microseconds(3);
++    assert!(book.draft_index(after).unwrap().1.is_empty());
++    assert_eq!(book.draft_index(after).unwrap().0, None);
++}

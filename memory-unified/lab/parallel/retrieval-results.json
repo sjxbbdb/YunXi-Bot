@@ -1,0 +1,895 @@
+{
+  "benchmark": "2027-01-02",
+  "precompute_s": 419.709,
+  "clock": "2027-01-02T11:15:00+08:00",
+  "provider_calls": 0,
+  "unit": "ms",
+  "repeat": 3,
+  "results": [
+    {
+      "n": 1000,
+      "sha256": "1e247096dd1ebc9acbe9ed47ecd65b3cd599bada623867b79c84d9d43cb07e65",
+      "eligible": 998,
+      "edges": 0,
+      "draft_ms": 47.164166,
+      "index_ms": 155.04075,
+      "groups": 204,
+      "1": {
+        "warmup_ms": 165.165833,
+        "timings": {
+          "query_ms": {
+            "median": 21.9518,
+            "p95": 34.5122
+          },
+          "encode_ms": {
+            "median": 13.0178,
+            "p95": 21.5551
+          },
+          "preview_ms": {
+            "median": 0.8617,
+            "p95": 1.1765
+          },
+          "unload_ms": {
+            "median": 0.068,
+            "p95": 0.0924
+          },
+          "candidates": {
+            "median": 476.0,
+            "p95": 783
+          },
+          "bytes_read": {
+            "median": 3368.5,
+            "p95": 3487
+          }
+        },
+        "repeats": 3,
+        "turns": 168,
+        "overlap": 0
+      },
+      "4": {
+        "warmup_ms": 101.385417,
+        "timings": {
+          "query_ms": {
+            "median": 22.0068,
+            "p95": 33.7531
+          },
+          "encode_ms": {
+            "median": 12.9983,
+            "p95": 20.9274
+          },
+          "preview_ms": {
+            "median": 0.8773,
+            "p95": 1.1715
+          },
+          "unload_ms": {
+            "median": 0.0696,
+            "p95": 0.091
+          },
+          "candidates": {
+            "median": 476.0,
+            "p95": 783
+          },
+          "bytes_read": {
+            "median": 3368.5,
+            "p95": 3487
+          }
+        },
+        "repeats": 3,
+        "turns": 168,
+        "overlap": 168
+      },
+      "original": {
+        "count": 8,
+        "top1": 8,
+        "top6": 8,
+        "ranks": {
+          "current_revision": 1,
+          "same_name_event": 1,
+          "literal_anchor": 1,
+          "paraphrase": 1,
+          "source_date": 1,
+          "mixed_code": 1,
+          "code_middle": 1,
+          "code_tail": 1
+        }
+      },
+      "fresh": {
+        "count": 24,
+        "top1": 22,
+        "top6": 24,
+        "ranks": {
+          "revision_hall": 1,
+          "sample_cover_weekend": 2,
+          "sample_cover_autumn": 2,
+          "watch_parts": 1,
+          "boat_gear": 1,
+          "pitch_gauge": 1,
+          "inventory_harbor": 1,
+          "inventory_gallery": 1,
+          "inventory_garden": 1,
+          "inventory_tea_room": 1,
+          "inventory_book_club": 1,
+          "inventory_printmaking": 1,
+          "inventory_greening": 1,
+          "register_garden": 1,
+          "carried_workshop": 1,
+          "resize_harbor": 1,
+          "ceramics_size": 1,
+          "window_harbor": 1,
+          "contact_surface": 1,
+          "birdwatching_reworded": 1,
+          "rehearsal_window": 1,
+          "birdwatching_device": 1,
+          "receipt_carried": 1,
+          "receipt_window": 1
+        },
+        "families": {
+          "semantic": {
+            "n": 3,
+            "top1": 3,
+            "top6": 3
+          },
+          "same_name": {
+            "n": 1,
+            "top1": 0,
+            "top6": 1
+          },
+          "latest_user": {
+            "n": 2,
+            "top1": 1,
+            "top6": 2
+          },
+          "partial_keywords": {
+            "n": 2,
+            "top1": 2,
+            "top6": 2
+          },
+          "multi_clue": {
+            "n": 7,
+            "top1": 7,
+            "top6": 7
+          },
+          "source_date": {
+            "n": 7,
+            "top1": 7,
+            "top6": 7
+          },
+          "code": {
+            "n": 2,
+            "top1": 2,
+            "top6": 2
+          }
+        }
+      },
+      "second": {
+        "count": 24,
+        "top1": 16,
+        "top6": 19,
+        "ranks": {
+          "garden_reconcile": 1,
+          "clay_reconcile": 1,
+          "cycle_rain_kit": 1,
+          "storage_glass_ruler": 1,
+          "birds_card_holder": 1,
+          "reading_pad": 1,
+          "cycle_hall": 1,
+          "printing_three_days_ago": 1,
+          "reading_month_end": 2,
+          "printing_rephrased": 1,
+          "rehearsal_sept_end": 4,
+          "garden_link_check": 0,
+          "birds_link_departure": 0,
+          "printing_link_replacement": 0,
+          "clay_link_departure": 0,
+          "cycle_link_check": 0,
+          "storage_round": 3,
+          "rehearsal_round": 1,
+          "clay_round": 1,
+          "reading_round": 1,
+          "cycle_receipt": 1,
+          "printing_receipt": 1,
+          "clay_receipt": 1,
+          "garden_receipt": 1
+        },
+        "families": {
+          "multi_clue": {
+            "n": 6,
+            "top1": 6,
+            "top6": 6
+          },
+          "source_date": {
+            "n": 4,
+            "top1": 2,
+            "top6": 4
+          },
+          "latest_user": {
+            "n": 1,
+            "top1": 1,
+            "top6": 1
+          },
+          "linked_clues": {
+            "n": 5,
+            "top1": 0,
+            "top6": 0
+          },
+          "round": {
+            "n": 4,
+            "top1": 3,
+            "top6": 4
+          },
+          "code": {
+            "n": 4,
+            "top1": 4,
+            "top6": 4
+          }
+        }
+      },
+      "negative_pool_sizes": {
+        "trashed_lookup": 6,
+        "muted_ambient": 6,
+        "absent_code": 0,
+        "dense_ambiguous": 6,
+        "refused_lookup": 0
+      },
+      "first_attempt": {
+        "original": {
+          "count": 8,
+          "top1": 8,
+          "top6": 8,
+          "ranks": {
+            "current_revision": 1,
+            "same_name_event": 1,
+            "literal_anchor": 1,
+            "paraphrase": 1,
+            "source_date": 1,
+            "mixed_code": 1,
+            "code_middle": 1,
+            "code_tail": 1
+          }
+        },
+        "unseen": {
+          "count": 24,
+          "top1": 21,
+          "top6": 24,
+          "ranks": {
+            "revision_hall": 1,
+            "sample_cover_weekend": 2,
+            "sample_cover_autumn": 2,
+            "watch_parts": 1,
+            "boat_gear": 1,
+            "pitch_gauge": 1,
+            "inventory_harbor": 1,
+            "inventory_gallery": 1,
+            "inventory_garden": 1,
+            "inventory_tea_room": 2,
+            "inventory_book_club": 1,
+            "inventory_printmaking": 1,
+            "inventory_greening": 1,
+            "register_garden": 1,
+            "carried_workshop": 1,
+            "resize_harbor": 1,
+            "ceramics_size": 1,
+            "window_harbor": 1,
+            "contact_surface": 1,
+            "birdwatching_reworded": 1,
+            "rehearsal_window": 1,
+            "birdwatching_device": 1,
+            "receipt_carried": 1,
+            "receipt_window": 1
+          }
+        }
+      },
+      "input": {
+        "cold_ack_ms": 4.339,
+        "first_candidate_ms": 121.473,
+        "hot_median_ms": 0.378,
+        "hot_p95_ms": 0.569,
+        "foreground_commands": 0,
+        "exact_hits": 35,
+        "edits": 35
+      },
+      "edge_control": {
+        "n": 1000,
+        "count": 12,
+        "before": 0,
+        "after": 12,
+        "weight_positive": 12,
+        "denied_gain": 0,
+        "order_changes_between_process_counts": 0
+      },
+      "top1": 46,
+      "top6": 51,
+      "count": 56
+    },
+    {
+      "n": 10000,
+      "sha256": "587a28b5468ca8d47b2c9b54e32b7930e05a696dea299c1a5c3e966bcfdeae67",
+      "eligible": 9998,
+      "edges": 0,
+      "draft_ms": 465.434166,
+      "index_ms": 1221.815625,
+      "groups": 2004,
+      "1": {
+        "warmup_ms": 8.245375,
+        "timings": {
+          "query_ms": {
+            "median": 35.9543,
+            "p95": 52.8955
+          },
+          "encode_ms": {
+            "median": 12.7953,
+            "p95": 20.1835
+          },
+          "preview_ms": {
+            "median": 0.184,
+            "p95": 0.8642
+          },
+          "unload_ms": {
+            "median": 0.0604,
+            "p95": 0.0957
+          },
+          "candidates": {
+            "median": 1109.5,
+            "p95": 1577
+          },
+          "bytes_read": {
+            "median": 3387.0,
+            "p95": 3513
+          }
+        },
+        "repeats": 3,
+        "turns": 168,
+        "overlap": 0
+      },
+      "4": {
+        "warmup_ms": 113.710083,
+        "timings": {
+          "query_ms": {
+            "median": 35.3094,
+            "p95": 52.4911
+          },
+          "encode_ms": {
+            "median": 12.9475,
+            "p95": 20.642
+          },
+          "preview_ms": {
+            "median": 0.1872,
+            "p95": 0.8925
+          },
+          "unload_ms": {
+            "median": 0.0616,
+            "p95": 0.1003
+          },
+          "candidates": {
+            "median": 1109.5,
+            "p95": 1577
+          },
+          "bytes_read": {
+            "median": 3387.0,
+            "p95": 3513
+          }
+        },
+        "repeats": 3,
+        "turns": 168,
+        "overlap": 168
+      },
+      "original": {
+        "count": 8,
+        "top1": 8,
+        "top6": 8,
+        "ranks": {
+          "current_revision": 1,
+          "same_name_event": 1,
+          "literal_anchor": 1,
+          "paraphrase": 1,
+          "source_date": 1,
+          "mixed_code": 1,
+          "code_middle": 1,
+          "code_tail": 1
+        }
+      },
+      "fresh": {
+        "count": 24,
+        "top1": 22,
+        "top6": 24,
+        "ranks": {
+          "revision_hall": 1,
+          "sample_cover_weekend": 2,
+          "sample_cover_autumn": 2,
+          "watch_parts": 1,
+          "boat_gear": 1,
+          "pitch_gauge": 1,
+          "inventory_harbor": 1,
+          "inventory_gallery": 1,
+          "inventory_garden": 1,
+          "inventory_tea_room": 1,
+          "inventory_book_club": 1,
+          "inventory_printmaking": 1,
+          "inventory_greening": 1,
+          "register_garden": 1,
+          "carried_workshop": 1,
+          "resize_harbor": 1,
+          "ceramics_size": 1,
+          "window_harbor": 1,
+          "contact_surface": 1,
+          "birdwatching_reworded": 1,
+          "rehearsal_window": 1,
+          "birdwatching_device": 1,
+          "receipt_carried": 1,
+          "receipt_window": 1
+        },
+        "families": {
+          "semantic": {
+            "n": 3,
+            "top1": 3,
+            "top6": 3
+          },
+          "same_name": {
+            "n": 1,
+            "top1": 0,
+            "top6": 1
+          },
+          "latest_user": {
+            "n": 2,
+            "top1": 1,
+            "top6": 2
+          },
+          "partial_keywords": {
+            "n": 2,
+            "top1": 2,
+            "top6": 2
+          },
+          "multi_clue": {
+            "n": 7,
+            "top1": 7,
+            "top6": 7
+          },
+          "source_date": {
+            "n": 7,
+            "top1": 7,
+            "top6": 7
+          },
+          "code": {
+            "n": 2,
+            "top1": 2,
+            "top6": 2
+          }
+        }
+      },
+      "second": {
+        "count": 24,
+        "top1": 12,
+        "top6": 15,
+        "ranks": {
+          "garden_reconcile": 1,
+          "clay_reconcile": 1,
+          "cycle_rain_kit": 1,
+          "storage_glass_ruler": 1,
+          "birds_card_holder": 1,
+          "reading_pad": 3,
+          "cycle_hall": 1,
+          "printing_three_days_ago": 0,
+          "reading_month_end": 5,
+          "printing_rephrased": 1,
+          "rehearsal_sept_end": 0,
+          "garden_link_check": 0,
+          "birds_link_departure": 0,
+          "printing_link_replacement": 0,
+          "clay_link_departure": 0,
+          "cycle_link_check": 0,
+          "storage_round": 0,
+          "rehearsal_round": 1,
+          "clay_round": 3,
+          "reading_round": 0,
+          "cycle_receipt": 1,
+          "printing_receipt": 1,
+          "clay_receipt": 1,
+          "garden_receipt": 1
+        },
+        "families": {
+          "multi_clue": {
+            "n": 6,
+            "top1": 5,
+            "top6": 6
+          },
+          "source_date": {
+            "n": 4,
+            "top1": 1,
+            "top6": 2
+          },
+          "latest_user": {
+            "n": 1,
+            "top1": 1,
+            "top6": 1
+          },
+          "linked_clues": {
+            "n": 5,
+            "top1": 0,
+            "top6": 0
+          },
+          "round": {
+            "n": 4,
+            "top1": 1,
+            "top6": 2
+          },
+          "code": {
+            "n": 4,
+            "top1": 4,
+            "top6": 4
+          }
+        }
+      },
+      "negative_pool_sizes": {
+        "trashed_lookup": 6,
+        "muted_ambient": 6,
+        "absent_code": 0,
+        "dense_ambiguous": 6,
+        "refused_lookup": 0
+      },
+      "first_attempt": {
+        "original": {
+          "count": 8,
+          "top1": 8,
+          "top6": 8,
+          "ranks": {
+            "current_revision": 1,
+            "same_name_event": 1,
+            "literal_anchor": 1,
+            "paraphrase": 1,
+            "source_date": 1,
+            "mixed_code": 1,
+            "code_middle": 1,
+            "code_tail": 1
+          }
+        },
+        "unseen": {
+          "count": 24,
+          "top1": 15,
+          "top6": 23,
+          "ranks": {
+            "revision_hall": 1,
+            "sample_cover_weekend": 2,
+            "sample_cover_autumn": 2,
+            "watch_parts": 1,
+            "boat_gear": 1,
+            "pitch_gauge": 1,
+            "inventory_harbor": 4,
+            "inventory_gallery": 2,
+            "inventory_garden": 4,
+            "inventory_tea_room": 0,
+            "inventory_book_club": 2,
+            "inventory_printmaking": 3,
+            "inventory_greening": 5,
+            "register_garden": 1,
+            "carried_workshop": 1,
+            "resize_harbor": 1,
+            "ceramics_size": 1,
+            "window_harbor": 1,
+            "contact_surface": 1,
+            "birdwatching_reworded": 1,
+            "rehearsal_window": 1,
+            "birdwatching_device": 1,
+            "receipt_carried": 1,
+            "receipt_window": 1
+          }
+        }
+      },
+      "input": {
+        "cold_ack_ms": 0.201,
+        "first_candidate_ms": 918.092,
+        "hot_median_ms": 0.104,
+        "hot_p95_ms": 0.269,
+        "foreground_commands": 0,
+        "exact_hits": 35,
+        "edits": 35
+      },
+      "edge_control": {
+        "n": 10000,
+        "count": 12,
+        "before": 0,
+        "after": 12,
+        "weight_positive": 12,
+        "denied_gain": 0,
+        "order_changes_between_process_counts": 0
+      },
+      "top1": 42,
+      "top6": 47,
+      "count": 56
+    },
+    {
+      "n": 100000,
+      "sha256": "cb6f4292833cb7f57cc92be692a0cf3efbfd9554bebce721e11606c438677d81",
+      "eligible": 99998,
+      "edges": 0,
+      "draft_ms": 4580.138542,
+      "index_ms": 12413.789208,
+      "groups": 20004,
+      "1": {
+        "warmup_ms": 10.812709,
+        "timings": {
+          "query_ms": {
+            "median": 54.7422,
+            "p95": 74.0243
+          },
+          "encode_ms": {
+            "median": 13.1752,
+            "p95": 20.933
+          },
+          "preview_ms": {
+            "median": 0.1708,
+            "p95": 0.249
+          },
+          "unload_ms": {
+            "median": 0.0655,
+            "p95": 0.0918
+          },
+          "candidates": {
+            "median": 1628.5,
+            "p95": 1965
+          },
+          "bytes_read": {
+            "median": 3387.5,
+            "p95": 3536
+          }
+        },
+        "repeats": 3,
+        "turns": 168,
+        "overlap": 0
+      },
+      "4": {
+        "warmup_ms": 166.888917,
+        "timings": {
+          "query_ms": {
+            "median": 51.4127,
+            "p95": 71.2652
+          },
+          "encode_ms": {
+            "median": 12.9692,
+            "p95": 20.5169
+          },
+          "preview_ms": {
+            "median": 0.1675,
+            "p95": 0.221
+          },
+          "unload_ms": {
+            "median": 0.0656,
+            "p95": 0.0783
+          },
+          "candidates": {
+            "median": 1628.5,
+            "p95": 1965
+          },
+          "bytes_read": {
+            "median": 3387.5,
+            "p95": 3536
+          }
+        },
+        "repeats": 3,
+        "turns": 168,
+        "overlap": 168
+      },
+      "original": {
+        "count": 8,
+        "top1": 8,
+        "top6": 8,
+        "ranks": {
+          "current_revision": 1,
+          "same_name_event": 1,
+          "literal_anchor": 1,
+          "paraphrase": 1,
+          "source_date": 1,
+          "mixed_code": 1,
+          "code_middle": 1,
+          "code_tail": 1
+        }
+      },
+      "fresh": {
+        "count": 24,
+        "top1": 22,
+        "top6": 24,
+        "ranks": {
+          "revision_hall": 1,
+          "sample_cover_weekend": 2,
+          "sample_cover_autumn": 2,
+          "watch_parts": 1,
+          "boat_gear": 1,
+          "pitch_gauge": 1,
+          "inventory_harbor": 1,
+          "inventory_gallery": 1,
+          "inventory_garden": 1,
+          "inventory_tea_room": 1,
+          "inventory_book_club": 1,
+          "inventory_printmaking": 1,
+          "inventory_greening": 1,
+          "register_garden": 1,
+          "carried_workshop": 1,
+          "resize_harbor": 1,
+          "ceramics_size": 1,
+          "window_harbor": 1,
+          "contact_surface": 1,
+          "birdwatching_reworded": 1,
+          "rehearsal_window": 1,
+          "birdwatching_device": 1,
+          "receipt_carried": 1,
+          "receipt_window": 1
+        },
+        "families": {
+          "semantic": {
+            "n": 3,
+            "top1": 3,
+            "top6": 3
+          },
+          "same_name": {
+            "n": 1,
+            "top1": 0,
+            "top6": 1
+          },
+          "latest_user": {
+            "n": 2,
+            "top1": 1,
+            "top6": 2
+          },
+          "partial_keywords": {
+            "n": 2,
+            "top1": 2,
+            "top6": 2
+          },
+          "multi_clue": {
+            "n": 7,
+            "top1": 7,
+            "top6": 7
+          },
+          "source_date": {
+            "n": 7,
+            "top1": 7,
+            "top6": 7
+          },
+          "code": {
+            "n": 2,
+            "top1": 2,
+            "top6": 2
+          }
+        }
+      },
+      "second": {
+        "count": 24,
+        "top1": 10,
+        "top6": 12,
+        "ranks": {
+          "garden_reconcile": 1,
+          "clay_reconcile": 1,
+          "cycle_rain_kit": 3,
+          "storage_glass_ruler": 1,
+          "birds_card_holder": 1,
+          "reading_pad": 0,
+          "cycle_hall": 1,
+          "printing_three_days_ago": 0,
+          "reading_month_end": 0,
+          "printing_rephrased": 1,
+          "rehearsal_sept_end": 0,
+          "garden_link_check": 0,
+          "birds_link_departure": 0,
+          "printing_link_replacement": 0,
+          "clay_link_departure": 0,
+          "cycle_link_check": 0,
+          "storage_round": 0,
+          "rehearsal_round": 4,
+          "clay_round": 0,
+          "reading_round": 0,
+          "cycle_receipt": 1,
+          "printing_receipt": 1,
+          "clay_receipt": 1,
+          "garden_receipt": 1
+        },
+        "families": {
+          "multi_clue": {
+            "n": 6,
+            "top1": 4,
+            "top6": 5
+          },
+          "source_date": {
+            "n": 4,
+            "top1": 1,
+            "top6": 1
+          },
+          "latest_user": {
+            "n": 1,
+            "top1": 1,
+            "top6": 1
+          },
+          "linked_clues": {
+            "n": 5,
+            "top1": 0,
+            "top6": 0
+          },
+          "round": {
+            "n": 4,
+            "top1": 0,
+            "top6": 1
+          },
+          "code": {
+            "n": 4,
+            "top1": 4,
+            "top6": 4
+          }
+        }
+      },
+      "negative_pool_sizes": {
+        "trashed_lookup": 6,
+        "muted_ambient": 6,
+        "absent_code": 0,
+        "dense_ambiguous": 6,
+        "refused_lookup": 0
+      },
+      "first_attempt": {
+        "original": {
+          "count": 8,
+          "top1": 8,
+          "top6": 8,
+          "ranks": {
+            "current_revision": 1,
+            "same_name_event": 1,
+            "literal_anchor": 1,
+            "paraphrase": 1,
+            "source_date": 1,
+            "mixed_code": 1,
+            "code_middle": 1,
+            "code_tail": 1
+          }
+        },
+        "unseen": {
+          "count": 24,
+          "top1": 15,
+          "top6": 18,
+          "ranks": {
+            "revision_hall": 1,
+            "sample_cover_weekend": 2,
+            "sample_cover_autumn": 2,
+            "watch_parts": 1,
+            "boat_gear": 1,
+            "pitch_gauge": 1,
+            "inventory_harbor": 0,
+            "inventory_gallery": 6,
+            "inventory_garden": 0,
+            "inventory_tea_room": 0,
+            "inventory_book_club": 0,
+            "inventory_printmaking": 0,
+            "inventory_greening": 0,
+            "register_garden": 1,
+            "carried_workshop": 1,
+            "resize_harbor": 1,
+            "ceramics_size": 1,
+            "window_harbor": 1,
+            "contact_surface": 1,
+            "birdwatching_reworded": 1,
+            "rehearsal_window": 1,
+            "birdwatching_device": 1,
+            "receipt_carried": 1,
+            "receipt_window": 1
+          }
+        }
+      },
+      "input": {
+        "cold_ack_ms": 0.131,
+        "first_candidate_ms": 8844.139,
+        "hot_median_ms": 0.11,
+        "hot_p95_ms": 0.208,
+        "foreground_commands": 0,
+        "exact_hits": 35,
+        "edits": 35
+      },
+      "edge_control": {
+        "n": 100000,
+        "count": 12,
+        "before": 0,
+        "after": 12,
+        "weight_positive": 12,
+        "denied_gain": 0,
+        "order_changes_between_process_counts": 0
+      },
+      "top1": 40,
+      "top6": 44,
+      "count": 56
+    }
+  ]
+}

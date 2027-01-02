@@ -1,0 +1,194 @@
+[
+  {
+    "name": "revision_hall",
+    "question": "雨廊宋笛最后敲定的那间厅，在什么地方的楼上来着？",
+    "versions": [
+      "fixture_revision"
+    ],
+    "family": "semantic"
+  },
+  {
+    "name": "sample_cover_weekend",
+    "question": "同样叫兰末茶会，我想找的是我也在场、和许青一起挑折纸样册封皮的那个周六。我们挑了什么颜色？",
+    "versions": [
+      "scale_000000003"
+    ],
+    "family": "same_name"
+  },
+  {
+    "name": "sample_cover_autumn",
+    "question": "刚才说周六那回，我记岔了。我要问的是初秋那次兰末茶会，许青把样册封面换成什么颜色了？",
+    "versions": [
+      "scale_000000004"
+    ],
+    "family": "latest_user"
+  },
+  {
+    "name": "watch_parts",
+    "question": "陈禾跟我说定的那个位置，你能帮我翻一下吗？就是落槐修表收拢那些小零件用的盒子，要搁在工作室哪一边？",
+    "versions": [
+      "scale_000000005"
+    ],
+    "family": "semantic"
+  },
+  {
+    "name": "boat_gear",
+    "question": "去年那次看鸥的船上行程，木槿巡潮领的那件挡雨衣服是什么颜色？",
+    "versions": [
+      "scale_000000006"
+    ],
+    "family": "semantic"
+  },
+  {
+    "name": "pitch_gauge",
+    "question": "柚岭那个旋钮有用螺纹规量过吧？我只想确认当时量出来的螺距。",
+    "versions": [
+      "scale_000000007"
+    ],
+    "family": "partial_keywords"
+  },
+  {
+    "name": "inventory_harbor",
+    "question": "八月核家庭收纳用品时，老码头边绿棚里留了一份清单，那套银灰色的卡套交给谁带回去了？",
+    "versions": [
+      "scale_000000116"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "inventory_gallery",
+    "question": "周末排练十一月盘东西的清单还在城南那个蓝瓦展室吧？我想知道那一套银灰卡套是谁带回去的。",
+    "versions": [
+      "scale_000000151"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "inventory_garden",
+    "question": "六月查观鸟用品那回，清单留在了紫槐园北门。你帮我确认下后来是谁拿回去一套防震垫？",
+    "versions": [
+      "scale_000000261"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "inventory_tea_room",
+    "question": "手工印刷六月盘点那条能找出来吗？石榴街西边茶间留清单、有人带走浅蓝笔夹的那条。",
+    "versions": [
+      "scale_000000266"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "inventory_book_club",
+    "question": "一月盘东西那次读书会，谁把一套浅蓝色的笔夹拿回去了？清册当时留的是铃杉馆楼上。",
+    "versions": [
+      "scale_000000371"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "inventory_printmaking",
+    "question": "十二月手工印刷盘东西，清单放在铃杉馆二楼。那一套白蜡纸盒让谁拿回去了？",
+    "versions": [
+      "scale_000000706"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "inventory_greening",
+    "question": "七月清点社区种植的东西，清单留在白桐路口的木工房。一套麻布包后来是谁带回去的？",
+    "versions": [
+      "scale_000000816"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "register_garden",
+    "question": "找下八月九日那条，米岚，读书会，紫槐园北门。场地是用来登记设备的，我忘了复查接触面靠的是什么东西。",
+    "versions": [
+      "scale_000000013"
+    ],
+    "family": "partial_keywords"
+  },
+  {
+    "name": "carried_workshop",
+    "question": "七月二十日那条我只记得季晴的观鸟活动约在白桐路口的木工房。季晴是带着什么走的？",
+    "versions": [
+      "scale_000000062"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "resize_harbor",
+    "question": "翻一下九月二十三日说过的家庭收纳。季晴有样东西说原来的不好用，换过后还放在旧码头边的绿棚。换的是哪样？",
+    "versions": [
+      "scale_000000119"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "ceramics_size",
+    "question": "我十二月二十日提过周宁陶艺课用的东西，有一件他发现原来的用不了，改过后还搁在旧码头边的绿棚。说的是哪件？",
+    "versions": [
+      "scale_000000284"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "window_harbor",
+    "question": "十一月九日那条自行车保养记录，是阿冬负责的。散场后码头边绿棚离窗最近的架子上放了什么？",
+    "versions": [
+      "scale_000000445"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "contact_surface",
+    "question": "七月十三日我记了阿冬那场观鸟活动，设备登记设在橘桥巷修缮室。当时拿什么检查接触面来着？",
+    "versions": [
+      "scale_000000503"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "birdwatching_reworded",
+    "question": "季晴观鸟那次雨套放哪……算了，地点我想起来了，是老码头边绿棚。我要查八月二十日那条，原先那件折叠雨套不合用，后来改成什么规格了？",
+    "versions": [
+      "scale_000000704"
+    ],
+    "family": "latest_user"
+  },
+  {
+    "name": "rehearsal_window",
+    "question": "八月三日提过陈禾负责的周末排练。排完以后，铃杉馆楼上离窗最近的架子上放了什么？",
+    "versions": [
+      "scale_000000910"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "birdwatching_device",
+    "question": "十月四日那条陈禾的观鸟活动，设备要去白桐路口的木工房登记。复查接触面用的是哪件物品？",
+    "versions": [
+      "scale_000000983"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "receipt_carried",
+    "question": "我手上只抄了 YXB-0000562。帮我从那条记录看一下，散场时带走的东西是什么？",
+    "versions": [
+      "scale_000000562"
+    ],
+    "family": "code"
+  },
+  {
+    "name": "receipt_window",
+    "question": "前面看串号了，找 YXB-0000965 这笔。上头说靠窗的架子，那个架子在哪儿？",
+    "versions": [
+      "scale_000000965"
+    ],
+    "family": "code"
+  }
+]

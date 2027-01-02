@@ -1,0 +1,194 @@
+[
+  {
+    "name": "garden_reconcile",
+    "question": "社区绿植那边二月份清点物件，橘桥巷修缮室留着清单。铜色订书机有人带回了一套，能查到是谁吗？",
+    "versions": [
+      "scale_000000376"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "clay_reconcile",
+    "question": "陶艺课九月在哪条记录里提到订书机？我找的是铜色的那套，清单留在白桐路口木工房。",
+    "versions": [
+      "scale_000000481"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "cycle_rain_kit",
+    "question": "自行车保养九月核过一遍物件，清单还放在城南蓝瓦展室。帮我看看那套能折起来的雨套交给谁带回去了。",
+    "versions": [
+      "scale_000000486"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "storage_glass_ruler",
+    "question": "我要找家庭收纳那份四月盘点记录，紫槐园北门那份清单对应的。那次一套玻璃标尺是谁拿回去的？",
+    "versions": [
+      "scale_000000596"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "birds_card_holder",
+    "question": "七月核过观鸟用品之后，城南蓝瓦展室留下清单，银灰卡套带回去一套。我漏记了经手人，谁拿的？",
+    "versions": [
+      "scale_000000821"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "reading_pad",
+    "question": "读书会三月核对的清单还在紫槐园北门。我想找提到一套缓冲垫被带回的那条原记录。",
+    "versions": [
+      "scale_000000931"
+    ],
+    "family": "multi_clue"
+  },
+  {
+    "name": "cycle_hall",
+    "question": "九月十八日提到的自行车保养，是周宁在溪桥馆一号厅登记设备那次。复查接触面时拿什么对的？",
+    "versions": [
+      "scale_000000088"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "printing_three_days_ago",
+    "question": "我说的是三天前那条手工印刷记录，今天是十二月三十日。季晴觉得上回的麻布包不好用，后来还是留在白桐路口木工房，具体改成什么了？",
+    "versions": [
+      "scale_000000189"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "reading_month_end",
+    "question": "翻翻十一月最后一天说的那场读书会。米岚提过设备在橘桥巷的修缮室登记，有一样东西是用来检查接触面的，是什么？",
+    "versions": [
+      "scale_000000333"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "printing_rephrased",
+    "question": "我写成在哪儿集合了，改一下。十月九日那条小陶的手工印刷，在橘桥巷修缮室登记设备的，我想问复查接触面用的什么。",
+    "versions": [
+      "scale_000000668"
+    ],
+    "family": "latest_user"
+  },
+  {
+    "name": "rehearsal_sept_end",
+    "question": "九月倒数第二天那条，季晴负责的排练约在码头边绿棚。收工走的时候季晴拿了什么？",
+    "versions": [
+      "scale_000000952"
+    ],
+    "family": "source_date"
+  },
+  {
+    "name": "garden_link_check",
+    "question": "周宁在石榴街西边茶间办社区种植的那轮，折叠雨套放了靠窗架，二月核账还带回一套防震垫。我想看同一轮设备登记那条，复查接触面用的是什么？",
+    "versions": [
+      "scale_000000018"
+    ],
+    "family": "linked_clues"
+  },
+  {
+    "name": "birds_link_departure",
+    "question": "陈禾管观鸟那轮，白桐路口木工房的窗边架放了玻璃标尺，二月核对带走过一套浅蓝笔夹。另外那条写的是这轮活动临走拿的东西，拿的是哪件？",
+    "versions": [
+      "scale_000000022"
+    ],
+    "family": "linked_clues"
+  },
+  {
+    "name": "printing_link_replacement",
+    "question": "能找出小陶在城南蓝瓦展室办的那轮手工印刷吗？会后白蜡纸盒放了窗边架，二月核过一套铜色订书机。我想翻同一轮里说换小号的那条，换的是哪种东西？",
+    "versions": [
+      "scale_000000029"
+    ],
+    "family": "linked_clues"
+  },
+  {
+    "name": "clay_link_departure",
+    "question": "小陶负责陶艺课有一轮在橘桥巷修缮室，散了以后浅蓝笔夹放到窗边架，三月核对带回过一套麻布包。我想查的是这一轮活动结束时拿走哪样东西。",
+    "versions": [
+      "scale_000000042"
+    ],
+    "family": "linked_clues"
+  },
+  {
+    "name": "cycle_link_check",
+    "question": "陈禾做自行车保养那批，溪桥馆一号厅的窗边架放过铜色订书机，二月核对时带回一套银灰卡套。找同一轮设备登记的记录，看复查接触面是用的什么。",
+    "versions": [
+      "scale_000000928"
+    ],
+    "family": "linked_clues"
+  },
+  {
+    "name": "storage_round",
+    "question": "阿冬的第四十七次家庭收纳记了好几笔，我要找写设备登记的那一笔。它用什么来复查接触面？",
+    "versions": [
+      "scale_000000238"
+    ],
+    "family": "round"
+  },
+  {
+    "name": "rehearsal_round",
+    "question": "陈禾周末排练第一百一十八次的记录里，有一笔是四月核对带回东西的。当时清单留在哪里？",
+    "versions": [
+      "scale_000000591"
+    ],
+    "family": "round"
+  },
+  {
+    "name": "clay_round",
+    "question": "米岚的第一百四十四次陶艺课，找一下清单留在紫槐园北门那笔。米岚带回了哪一套东西？",
+    "versions": [
+      "scale_000000721"
+    ],
+    "family": "round"
+  },
+  {
+    "name": "reading_round",
+    "question": "读书会第一百五十四次，季晴负责。我不是问集合地点，想查把设备登记在哪里。",
+    "versions": [
+      "scale_000000773"
+    ],
+    "family": "round"
+  },
+  {
+    "name": "cycle_receipt",
+    "question": "YXB-0000287 写的是东西带回去，还是继续存在原处？我想核对这笔东西后来怎么处理了。",
+    "versions": [
+      "scale_000000287"
+    ],
+    "family": "code"
+  },
+  {
+    "name": "printing_receipt",
+    "question": "帮我看看登记码 YXB-0000388 那笔，麻布包当时派什么用？",
+    "versions": [
+      "scale_000000388"
+    ],
+    "family": "code"
+  },
+  {
+    "name": "clay_receipt",
+    "question": "YXB-0000603 对应哪个活动来着？我记得是设备登记的事。",
+    "versions": [
+      "scale_000000603"
+    ],
+    "family": "code"
+  },
+  {
+    "name": "garden_receipt",
+    "question": "等一下，刚才我报错了，要查 YXB-0000818。许青那条写设备到哪里登记？",
+    "versions": [
+      "scale_000000818"
+    ],
+    "family": "code"
+  }
+]
